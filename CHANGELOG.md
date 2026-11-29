@@ -12,6 +12,7 @@
 ### Fixed
 - LGL Power Profile Manager installs from the LGL Toolkit COPR instead of its own COPR, which has no Fedora 45 chroot
 - AppImage and other user-scope installs use the invoking account's home instead of falling back to root, and an unresolved account fails with a clear message instead of a `mkdir`/`curl` error cascade
+- LGL Games Launcher, LGL Text Editor and LGL EAC v2 Checker cards show their icons before the app is installed
 
 ## [3.0.1] - 2026-11-08
 

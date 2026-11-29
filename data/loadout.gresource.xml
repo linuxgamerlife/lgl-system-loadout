@@ -34,11 +34,14 @@
     <file alias="icons/lgl-cliamp.png">data/icons/lgl-cliamp.png</file>
     <file alias="icons/lgl-colour-picker.png">data/icons/lgl-colour-picker.png</file>
     <file alias="icons/lgl-dnf-helper.png">data/icons/lgl-dnf-helper.png</file>
+    <file alias="icons/lgl-eacv2-checker.png">data/icons/lgl-eacv2-checker.png</file>
     <file alias="icons/lgl-emoji-picker.png">data/icons/lgl-emoji-picker.png</file>
+    <file alias="icons/lgl-games-launcher.png">data/icons/lgl-games-launcher.png</file>
     <file alias="icons/lgl-keychron-helper.png">data/icons/lgl-keychron-helper.png</file>
     <file alias="icons/lgl-papercutter.png">data/icons/lgl-papercutter.png</file>
     <file alias="icons/lgl-powerprofile-manager.png">data/icons/lgl-powerprofile-manager.png</file>
     <file alias="icons/lgl-scheduler-manager.png">data/icons/lgl-scheduler-manager.png</file>
+    <file alias="icons/lgl-text-editor.png">data/icons/lgl-text-editor.png</file>
     <file alias="icons/libreoffice-calc.svg">data/icons/libreoffice-calc.svg</file>
     <file alias="icons/libreoffice-writer.svg">data/icons/libreoffice-writer.svg</file>
     <file alias="icons/microsoft-edge.svg">data/icons/microsoft-edge.svg</file>

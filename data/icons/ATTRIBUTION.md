@@ -4,6 +4,9 @@
   Copied from the app's own Flathub artwork.
 - `vm-curator.png` - LGL VM Curator icon, © Mark Roboff, MIT License. Taken from
   the lgl-vm-curator packaging artwork.
+- The LGL app icons in this directory (`lgl-games-launcher.png`,
+  `lgl-text-editor.png`, `lgl-eacv2-checker.png` and the other `lgl-*.png` files)
+  are taken from each project's `packaging/icons` artwork and are MIT licensed.
 - `filmcraft.png`, `soundcraft.png` - FilmCraft and SoundCraft app icons,
   © ArtCraft Team and the respective app contributors. MIT OR Apache-2.0.
   Copied unmodified from `storytold/craft-launcher` `assets/app-icons/`.

@@ -1,6 +1,6 @@
 Name:           lgl-system-loadout
 Version:        3.0.2
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Guided setup wizard for Fedora: gaming, content creation, and development
 
 License:        MIT
@@ -95,6 +95,10 @@ fi
 %{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %changelog
+* Sun Nov 29 2026 LinuxGamerLife - 3.0.2-3
+- Bundle the LGL Games Launcher, LGL Text Editor and LGL EAC v2 Checker icons
+  so their cards show artwork before the app is installed
+
 * Sun Nov 29 2026 LinuxGamerLife - 3.0.2-2
 - AppImage and other user-scope installs now use the invoking account's home
   instead of falling back to root, and an unresolved account fails with a clear
