@@ -55,6 +55,7 @@ private:
 
     std::map<std::string, Gtk::Label *> m_chips;
     std::map<std::string, std::string> m_descriptions;
+    std::map<std::string, std::string> m_blockReasons;
     std::map<std::string, std::string> m_stepLogs;
     std::string m_currentStep;
     InstallSummary m_summary;

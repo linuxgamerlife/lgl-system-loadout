@@ -2,6 +2,7 @@
 
 #include "core/process.h"
 #include "core/protocol.h"
+#include "core/system.h"
 #include "ui/appimagedesktop.h"
 
 #include <fcntl.h>
@@ -17,6 +18,7 @@
 #include <chrono>
 #include <cstdio>
 #include <map>
+#include <set>
 
 namespace loadout {
 namespace {
@@ -382,6 +384,10 @@ void HelperSession::run(PlanBuilder builder)
 
     int errorCount = 0;
     std::map<std::string, bool> stepOk;
+    // One pre-flight check per user-scope home, so a missing or unwritable home
+    // produces one reason instead of an unusable mkdir followed by curl.
+    std::map<std::string, std::string> homeProblems;
+    std::set<std::string> homeReported;
 
     for (const auto &step : steps) {
         if (m_cancelRequested)
@@ -402,9 +408,45 @@ void HelperSession::run(PlanBuilder builder)
         const std::string description = step.description;
         post([this, id, description] { m_stepStarted.emit(id, description); });
 
+        if (!step.blockReason.empty()) {
+            const std::string text = "ERROR: " + step.blockReason;
+            post([this, text] { m_log.emit(text); });
+            stepOk[id] = false;
+            if (!step.optional)
+                ++errorCount;
+            post([this, id] { m_stepFinished.emit(id, false, 1); });
+            continue;
+        }
+
         requestId = std::to_string(++m_requestCounter);
 
         if (step.local) {
+            if (!step.localHome.empty()) {
+                auto problem = homeProblems.find(step.localHome);
+                if (problem == homeProblems.end())
+                    problem = homeProblems
+                                  .emplace(step.localHome,
+                                           homeProblem(step.localHome, step.localUid))
+                                  .first;
+                if (!problem->second.empty()) {
+                    const bool first = homeReported.insert(step.localHome).second;
+                    stepOk[id] = false;
+                    if (first) {
+                        const std::string text =
+                            "ERROR: user-scope installs cannot run: " + problem->second +
+                            ". The item was skipped.";
+                        post([this, text] { m_log.emit(text); });
+                        if (!step.optional)
+                            ++errorCount;
+                        post([this, id] { m_stepFinished.emit(id, false, 1); });
+                    } else {
+                        post([this, id] {
+                            m_stepSkipped.emit(id, "skipped: home directory not usable");
+                        });
+                    }
+                    continue;
+                }
+            }
             // Unprivileged work in the user's home, e.g. AppImages in
             // ~/Applications. Never sent to the root helper.
             const auto result = runCommand(step.command, 900000,

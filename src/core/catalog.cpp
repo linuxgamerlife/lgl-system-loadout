@@ -793,6 +793,8 @@ PageExtras extrasFor(const std::string &pageId, const SystemInfo &system)
     PageExtras extras;
 
     if (pageId == "virtualisation") {
+        const std::string user =
+            system.targetUser.empty() ? "the target user" : system.targetUser;
         if (!system.architecture.empty() && system.architecture != "x86_64")
             extras.notes.emplace_back(
                 "VM CURATOR ON X86_64 ONLY",
@@ -806,10 +808,8 @@ PageExtras extrasFor(const std::string &pageId, const SystemInfo &system)
             true);
         extras.notes.emplace_back(
             "AUTOMATIC SETUP",
-            "virt-manager, libvirt and virt-install enable libvirtd and add " +
-                system.targetUser +
-                " to the libvirt group. VM Curator installs its runtime support and adds " +
-                system.targetUser +
+            "virt-manager, libvirt and virt-install enable libvirtd and add " + user +
+                " to the libvirt group. VM Curator installs its runtime support and adds " + user +
                 " to the kvm group. virt-viewer installs independently and starts no service. "
                 "Log out and back in for group changes to take effect.");
     }

@@ -135,6 +135,7 @@ void ReviewPage::rebuild()
     for (const auto &step : plan) {
         auto *row = Gtk::make_managed<Gtk::ListBoxRow>();
         row->set_selectable(false);
+        auto *column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
         auto *line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
         auto *index = Gtk::make_managed<Gtk::Label>(std::to_string(number) + ".");
         index->set_size_request(28, -1);
@@ -147,7 +148,24 @@ void ReviewPage::rebuild()
         description->set_wrap(true);
         description->set_hexpand(true);
         line->append(*description);
-        row->set_child(*line);
+        const bool blocked = !step.blockReason.empty();
+        if (blocked) {
+            auto *chip = Gtk::make_managed<Gtk::Label>("BLOCKED");
+            chip->add_css_class("lo-chip");
+            chip->add_css_class("negative");
+            chip->set_valign(Gtk::Align::START);
+            line->append(*chip);
+        }
+        column->append(*line);
+        if (blocked) {
+            auto *reason = Gtk::make_managed<Gtk::Label>("Will not run: " + step.blockReason);
+            reason->set_xalign(0.0f);
+            reason->set_wrap(true);
+            reason->set_margin_start(36);
+            reason->add_css_class("muted");
+            column->append(*reason);
+        }
+        row->set_child(*column);
         m_steps.append(*row);
         ++number;
     }

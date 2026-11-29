@@ -202,9 +202,33 @@ void SelectPage::focusContent()
 void SelectPage::addManual(const catalog::ManualOption &option, CardGrid &grid)
 {
     const std::string key = "manual:" + option.label;
+    const std::string home = homeDir(m_system);
+
+    // Skip a detection command whose tokens cannot be filled in, so a missing
+    // account never turns into an empty argument or a wrong path.
+    std::vector<std::vector<std::string>> detect;
+    detect.reserve(option.detect.size());
+    for (const auto &command : option.detect) {
+        bool resolvable = true;
+        for (const auto &argument : command) {
+            const bool needsUser = argument.find("{user}") != std::string::npos;
+            const bool needsHome = argument.find("{home}") != std::string::npos;
+            if ((needsUser && m_system.targetUser.empty()) || (needsHome && home.empty()))
+                resolvable = false;
+        }
+        if (!resolvable)
+            continue;
+
+        std::vector<std::string> arguments;
+        arguments.reserve(command.size());
+        for (const auto &argument : command)
+            arguments.push_back(withTokens(argument, m_system.targetUser, home));
+        detect.push_back(std::move(arguments));
+    }
+
     catalog::Item synthetic{key, option.label, option.description, 0, false, {}};
     // Manual installs with a detection command get the usual installed badge.
-    synthetic.showBadge = !option.detect.empty();
+    synthetic.showBadge = !detect.empty();
 
     auto *card = Gtk::make_managed<ItemCard>();
     card->configure(synthetic, option.source, {}, option.lglChoice);
@@ -212,21 +236,8 @@ void SelectPage::addManual(const catalog::ManualOption &option, CardGrid &grid)
         card->setCommand(option.command, m_notify);
     grid.addCard(*card);
 
-    if (option.detect.empty())
+    if (detect.empty())
         return;
-
-    std::vector<std::vector<std::string>> detect;
-    detect.reserve(option.detect.size());
-    for (const auto &command : option.detect) {
-        std::vector<std::string> arguments;
-        arguments.reserve(command.size());
-        for (const auto &argument : command)
-            arguments.push_back(withTokens(
-                argument, m_system.targetUser,
-                m_system.targetHome.empty() ? "/home/" + m_system.targetUser
-                                            : m_system.targetHome));
-        detect.push_back(std::move(arguments));
-    }
 
     const std::string detectKey = "extra/" + m_definition.id + "/" + key;
     m_manualCards[detectKey] = card;

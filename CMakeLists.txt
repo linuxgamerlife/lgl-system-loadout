@@ -132,7 +132,7 @@ endforeach()
 # Tests
 # ---------------------------------------------------------------------------
 if(BUILD_TESTING)
-    foreach(module catalog plan policy protocol selection settings theme)
+    foreach(module catalog plan policy protocol selection settings system theme)
         add_executable(${module}_test tests/${module}_test.cpp)
         target_link_libraries(${module}_test PRIVATE loadout_core)
         add_test(NAME ${module}_test COMMAND ${module}_test)

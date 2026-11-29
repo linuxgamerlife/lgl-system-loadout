@@ -44,14 +44,26 @@ InstallStep flathub(const std::string &id, const std::string &label, const std::
 
 InstallStep pipx(const std::string &id, const std::string &tool, const std::string &user)
 {
+    // A pipx install runs as the user; without a resolved account there is no
+    // safe `sudo -u` target, so block the step instead of passing an empty name.
+    if (user.empty()) {
+        InstallStep blocked{id, "Install " + tool + " via pipx", {}};
+        blocked.blockReason =
+            "cannot install " + tool + " via pipx: no user account was resolved";
+        return blocked;
+    }
     return step(id, "Install " + tool + " via pipx",
                 {"/usr/bin/sudo", "-u", user, "/usr/bin/pipx", "install", "--include-deps", tool});
 }
 
-InstallStep localStep(std::string id, std::string description, std::vector<std::string> command)
+InstallStep localStep(std::string id, std::string description, std::vector<std::string> command,
+                      const std::string &home, const unsigned int uid)
 {
-    return InstallStep{std::move(id), std::move(description), std::move(command), false, {}, {},
-                       true};
+    InstallStep created{std::move(id), std::move(description), std::move(command), false, {}, {},
+                        true};
+    created.localHome = home;
+    created.localUid = uid;
+    return created;
 }
 
 std::string qemuSystemPackage(const SystemInfo &system)
@@ -65,9 +77,15 @@ Steps appImageSteps(const std::string &id, const std::string &filename, const st
                     const SystemInfo &system, const std::string &sha256,
                     std::optional<DesktopEntry> desktop = std::nullopt)
 {
-    const std::string home =
-        system.targetHome.empty() ? "/home/" + system.targetUser : system.targetHome;
-    const std::string directory = home + "/Applications";
+    const std::string home = homeDir(system);
+    if (home.empty()) {
+        InstallStep blocked{id + "_directory", "Install " + filename, {}};
+        blocked.blockReason = "cannot install " + filename +
+                              ": no user account was resolved for the install location";
+        return {blocked};
+    }
+
+    const std::string directory = applicationsDir(system);
     const std::string target = directory + "/" + filename;
     const std::string part = target + ".part";
 
@@ -76,16 +94,17 @@ Steps appImageSteps(const std::string &id, const std::string &filename, const st
     auto download = localStep(
         id + "_download", "Download " + filename,
         {"/usr/bin/curl", "-fsSL", "--retry", "3", "--retry-delay", "2", "--connect-timeout",
-         "30", "--max-time", "900", "--proto", "=https", "-o", part, url});
+         "30", "--max-time", "900", "--proto", "=https", "-o", part, url},
+        home, system.targetUid);
     download.verifyPath = part;
     download.expectedSha256 = sha256;
 
-    auto publish =
-        localStep(id + "_publish", "Install " + filename, {"/usr/bin/mv", "-f", part, target});
+    auto publish = localStep(id + "_publish", "Install " + filename,
+                             {"/usr/bin/mv", "-f", part, target}, home, system.targetUid);
     publish.dependsOn = id + "_download";
 
     auto executable = localStep(id + "_executable", "Make " + filename + " executable",
-                                {"/usr/bin/chmod", "+x", target});
+                                {"/usr/bin/chmod", "+x", target}, home, system.targetUid);
     executable.dependsOn = id + "_publish";
     if (desktop) {
         desktop->executable = target;
@@ -95,7 +114,7 @@ Steps appImageSteps(const std::string &id, const std::string &filename, const st
 
     return {
         localStep(id + "_directory", "Create " + directory,
-                  {"/usr/bin/mkdir", "-p", directory}),
+                  {"/usr/bin/mkdir", "-p", directory}, home, system.targetUid),
         download,
         publish,
         executable,
@@ -199,18 +218,26 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         return {flathub("flatpak_github_desktop", "GitHub Desktop", "io.github.shiftey.Desktop")};
 
     if (key == "development/opencode" || key == "development/pi") {
-        const std::string home =
-            system.targetHome.empty() ? "/home/" + system.targetUser : system.targetHome;
+        const std::string home = homeDir(system);
+        const std::string id = key == "development/opencode" ? "opencode" : "pi";
+        const std::string name = key == "development/opencode" ? "opencode" : "Pi";
+
+        Steps steps;
+        if (home.empty()) {
+            InstallStep blocked{id + "_cache", "Install " + name, {}};
+            blocked.blockReason = "cannot install " + name +
+                                  ": no user account was resolved for the install location";
+            steps.push_back(std::move(blocked));
+            return steps;
+        }
+
         const std::string cache = home + "/.cache/lgl-system-loadout";
         const std::string script =
             cache + (key == "development/opencode" ? "/opencode-install.sh" : "/pi-install.sh");
         const std::string url = key == "development/opencode"
                                     ? "https://opencode.ai/install"
                                     : "https://pi.dev/install.sh";
-        const std::string id = key == "development/opencode" ? "opencode" : "pi";
-        const std::string name = key == "development/opencode" ? "opencode" : "Pi";
 
-        Steps steps;
         if (key == "development/pi") {
             auto node = dnf("pi_node", "Install Node.js and npm", {"nodejs22", "nodejs22-npm"});
             node.alreadyInstalledCheck = {"/usr/bin/rpm", "-q", "--quiet", "nodejs22",
@@ -224,37 +251,41 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         }
 
         steps.push_back(localStep(id + "_cache", "Create the installer cache directory",
-                                  {"/usr/bin/mkdir", "-p", cache}));
-        auto download = localStep(id + "_download", "Download the " + name + " installer",
-                                  {"/usr/bin/curl", "-fsSL", "--proto", "=https", "--retry", "3",
-                                   "--connect-timeout", "30", "--max-time", "300", "-o", script,
-                                   url});
+                                  {"/usr/bin/mkdir", "-p", cache}, home, system.targetUid));
+        auto download = localStep(
+            id + "_download", "Download the " + name + " installer",
+            {"/usr/bin/curl", "-fsSL", "--proto", "=https", "--retry", "3", "--connect-timeout",
+             "30", "--max-time", "300", "-o", script, url},
+            home, system.targetUid);
         download.dependsOn = id + "_cache";
         steps.push_back(std::move(download));
 
         auto install = localStep(
             id + "_install", "Install " + name,
-            {key == "development/opencode" ? "/usr/bin/bash" : "/bin/sh", script});
+            {key == "development/opencode" ? "/usr/bin/bash" : "/bin/sh", script}, home,
+            system.targetUid);
         if (key == "development/opencode")
             install.command.push_back("--no-modify-path");
         install.dependsOn = id + "_download";
         steps.push_back(std::move(install));
 
         if (key == "development/opencode") {
-            auto bindir = localStep("opencode_bindir", "Create ~/.local/bin",
-                                    {"/usr/bin/mkdir", "-p", home + "/.local/bin"});
+            auto bindir =
+                localStep("opencode_bindir", "Create ~/.local/bin",
+                          {"/usr/bin/mkdir", "-p", home + "/.local/bin"}, home, system.targetUid);
             bindir.dependsOn = "opencode_install";
             steps.push_back(std::move(bindir));
 
             auto link = localStep("opencode_link", "Link opencode into ~/.local/bin",
                                   {"/usr/bin/ln", "-sfn", home + "/.opencode/bin/opencode",
-                                   home + "/.local/bin/opencode"});
+                                   home + "/.local/bin/opencode"},
+                                  home, system.targetUid);
             link.dependsOn = "opencode_bindir";
             steps.push_back(std::move(link));
         }
 
         auto cleanup = localStep(id + "_cleanup", "Remove the " + name + " installer",
-                                 {"/usr/bin/rm", "-f", script});
+                                 {"/usr/bin/rm", "-f", script}, home, system.targetUid);
         cleanup.dependsOn = id + "_install";
         cleanup.optional = true;
         steps.push_back(std::move(cleanup));
@@ -363,12 +394,22 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         std::vector<std::string> check{"/usr/bin/rpm", "-q", "--quiet"};
         command.insert(command.end(), bundle.begin(), bundle.end());
         check.insert(check.end(), bundle.begin(), bundle.end());
-        return {step("virt_vmcurator_copr", "Enable the VM Curator COPR",
-                     {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-vm-curator"}),
-                step("virt_vmcurator_install", "Install VM Curator and its runtime support",
-                     std::move(command), false, std::move(check)),
-                step("kvm_group", "Add " + user + " to the kvm group",
-                     {"/usr/sbin/usermod", "-aG", "kvm", user})};
+        Steps result{step("virt_vmcurator_copr", "Enable the VM Curator COPR",
+                          {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-vm-curator"}),
+                     step("virt_vmcurator_install", "Install VM Curator and its runtime support",
+                          std::move(command), false, std::move(check))};
+        // Without a resolved account there is no safe usermod target, so block the
+        // step instead of passing an empty name.
+        if (user.empty()) {
+            InstallStep blocked{"kvm_group", "Add the target user to the kvm group", {}};
+            blocked.blockReason =
+                "cannot add the target user to the kvm group: no user account was resolved";
+            result.push_back(std::move(blocked));
+        } else {
+            result.push_back(step("kvm_group", "Add " + user + " to the kvm group",
+                                  {"/usr/sbin/usermod", "-aG", "kvm", user}));
+        }
+        return result;
     }
 
     if (key == "browsers/firefox")
@@ -628,8 +669,17 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
     if (libvirt) {
         plan.push_back(step("libvirtd_enable", "Enable the libvirtd service",
                             {"/usr/bin/systemctl", "enable", "--now", "libvirtd"}));
-        plan.push_back(step("libvirt_group", "Add " + user + " to the libvirt group",
-                            {"/usr/sbin/usermod", "-aG", "libvirt", user}));
+        // Without a resolved account there is no safe usermod target, so block the
+        // step instead of passing an empty name.
+        if (user.empty()) {
+            InstallStep blocked{"libvirt_group", "Add the target user to the libvirt group", {}};
+            blocked.blockReason =
+                "cannot add the target user to the libvirt group: no user account was resolved";
+            plan.push_back(blocked);
+        } else {
+            plan.push_back(step("libvirt_group", "Add " + user + " to the libvirt group",
+                                {"/usr/sbin/usermod", "-aG", "libvirt", user}));
+        }
     }
 
     for (const char *key :
@@ -798,12 +848,13 @@ Check checkFor(const std::string &key, const SystemInfo &system)
             key == "comms/artcraft" ? "*artcraft*.AppImage" : "*audacity*.AppImage";
         const char *binary = key == "comms/artcraft" ? "*artcraft*" : "*audacity*";
 
-        const std::string applications =
-            (system.targetHome.empty() ? "/home/" + system.targetUser : system.targetHome) +
-            "/Applications/";
+        const std::string applications = applicationsDir(system);
         Check check;
-        check.any.push_back({"/usr/bin/find", applications, "-maxdepth", "1", "-iname", pattern,
-                             "-executable", "-print", "-quit"});
+        // Without a resolved home the applications path is empty, and appending
+        // "/" would make find scan the root of the filesystem.
+        if (!applications.empty())
+            check.any.push_back({"/usr/bin/find", applications + "/", "-maxdepth", "1", "-iname",
+                                 pattern, "-executable", "-print", "-quit"});
         check.any.push_back(
             {"/usr/bin/find", "/usr/bin", "-maxdepth", "1", "-iname", binary, "-print", "-quit"});
         check.any.push_back({"/usr/bin/find", "/usr/local/bin", "-maxdepth", "1", "-iname", binary,
@@ -817,18 +868,22 @@ Check checkFor(const std::string &key, const SystemInfo &system)
         check.any.push_back({"/usr/bin/rpm", "-q", "--quiet", "cbonsai"});
         check.any.push_back({"/usr/bin/test", "-x", "/usr/bin/cbonsai"});
         check.any.push_back({"/usr/bin/test", "-x", "/usr/local/bin/cbonsai"});
-        check.any.push_back(
-            {"/usr/bin/test", "-x", "/home/" + system.targetUser + "/.local/bin/cbonsai"});
+        const std::string home = homeDir(system);
+        if (!home.empty())
+            check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/cbonsai"});
         return check;
     }
     if (key == "development/opencode" || key == "development/pi") {
-        const std::string home =
-            system.targetHome.empty() ? "/home/" + system.targetUser : system.targetHome;
+        const std::string home = homeDir(system);
         const std::string binary = key == "development/opencode" ? "opencode" : "pi";
         Check check;
-        check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/" + binary});
-        if (key == "development/opencode")
-            check.any.push_back({"/usr/bin/test", "-x", home + "/.opencode/bin/opencode"});
+        // Home-relative checks are skipped when the account was not resolved,
+        // otherwise they would test "/.local/bin/...".
+        if (!home.empty()) {
+            check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/" + binary});
+            if (key == "development/opencode")
+                check.any.push_back({"/usr/bin/test", "-x", home + "/.opencode/bin/opencode"});
+        }
         check.any.push_back({"/usr/bin/test", "-x", "/usr/local/bin/" + binary});
         check.any.push_back({"/usr/bin/test", "-x", "/usr/bin/" + binary});
         return check;

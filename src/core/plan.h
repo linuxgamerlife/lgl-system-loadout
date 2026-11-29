@@ -34,6 +34,14 @@ struct InstallStep final {
     // For an installed AppImage: create a user-scope desktop entry and icon
     // after this step succeeds.
     std::optional<DesktopEntry> desktop;
+    // For a local step: the home directory it writes into and the account that
+    // must own it. The runner refuses to start the step when that directory is
+    // missing, owned by someone else, or not writable.
+    std::string localHome;
+    unsigned int localUid{0};
+    // Set when the step cannot run for this system at all. The runner reports
+    // the reason and fails the step without executing anything.
+    std::string blockReason;
 
     InstallStep() = default;
     InstallStep(std::string stepId, std::string stepDescription,

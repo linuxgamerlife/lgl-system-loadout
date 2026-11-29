@@ -59,10 +59,23 @@ void WelcomePage::buildSystemCard()
     card->add_css_class("lo-card");
     addLabel(*card, "SYSTEM", "section-label");
     addLabel(*card, "Fedora " + m_system.fedoraVersion, "mono");
-    addLabel(*card,
-             "Target user: " + m_system.targetUser +
-                 ". User-level tools are installed for this account.",
-             "muted");
+    const std::string home = homeDir(m_system);
+    if (m_system.targetUser.empty() || home.empty()) {
+        std::string reason = m_system.identityError;
+        if (reason.empty())
+            reason = m_system.privileged
+                         ? "the wizard is running as root and no other account was identified"
+                         : "the account that launched the wizard could not be resolved";
+        addLabel(*card,
+                 "Target user: not resolved (" + reason +
+                     "). User-level tools such as AppImages cannot be installed.",
+                 "muted");
+    } else {
+        addLabel(*card,
+                 "Target user: " + m_system.targetUser + " (" + home +
+                     "). User-level tools are installed for this account.",
+                 "muted");
+    }
     append(*card);
 }
 

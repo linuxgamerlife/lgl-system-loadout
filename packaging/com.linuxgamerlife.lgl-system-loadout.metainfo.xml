@@ -63,6 +63,7 @@
           <li>LGL Games Launcher added to Game Launchers</li>
           <li>LGL EAC v2 Checker added to Windows Compatibility</li>
           <li>LGL Text Editor added to Communication &amp; Productivity</li>
+          <li>AppImage and other user-scope installs use the invoking account's home instead of falling back to root, and an unresolved account fails with a clear message</li>
         </ul>
       </description>
     </release>

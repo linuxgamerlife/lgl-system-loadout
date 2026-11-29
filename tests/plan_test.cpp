@@ -24,6 +24,8 @@ void everyItemHasAnInstallStep()
         selection.set(item->key, true);
         selection.setChoice("gpu", "amd");
         SystemInfo system;
+        system.targetUser = "tester";
+        system.targetHome = "/home/tester";
         const auto plan = buildPlan(selection, system, "/run/lgl-tmp");
         g_assert_cmpuint(plan.size(), >=, 2);   // bootstrap plus the item
     }
@@ -362,6 +364,96 @@ void installsTheAiCodingToolsAsTheUser()
     g_assert_true(piInstall);
 }
 
+void blocksPipxWithoutAResolvedUser()
+{
+    SystemInfo system;   // no targetUser or targetHome: identity did not resolve
+    Selection selection;
+    selection.set("systools/tldr", true);
+    selection.set("content/ytdlp", true);
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+
+    bool sawTldr = false;
+    bool sawYtdlp = false;
+    for (const auto &step : plan) {
+        for (const auto &argument : step.command)
+            g_assert_false(argument.empty());
+
+        if (!step.command.empty() && step.command.front() == "/usr/bin/sudo") {
+            g_assert_cmpuint(step.command.size(), >, 2);
+            g_assert_true(step.command[1] == "-u");
+            g_assert_false(step.command[2].empty());
+        }
+
+        if (step.id == "pipx_tldr") {
+            sawTldr = true;
+            g_assert_false(step.blockReason.empty());
+        }
+        if (step.id == "pipx_ytdlp") {
+            sawYtdlp = true;
+            g_assert_false(step.blockReason.empty());
+        }
+    }
+    g_assert_true(sawTldr);
+    g_assert_true(sawYtdlp);
+}
+
+void blocksLibvirtGroupWithoutAResolvedUser()
+{
+    SystemInfo system;   // no targetUser or targetHome: identity did not resolve
+    Selection selection;
+    selection.set("virt/virtmanager", true);
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+
+    bool sawGroup = false;
+    for (const auto &step : plan) {
+        for (const auto &argument : step.command)
+            g_assert_false(argument.empty());
+
+        if (!step.command.empty() && step.command.front() == "/usr/sbin/usermod") {
+            g_assert_cmpuint(step.command.size(), >, 3);
+            g_assert_false(step.command.back().empty());
+        }
+
+        if (step.id == "libvirt_group") {
+            sawGroup = true;
+            g_assert_true(step.command.empty());
+            g_assert_false(step.blockReason.empty());
+            g_assert_true(step.description.find("  ") == std::string::npos);
+        }
+    }
+    g_assert_true(sawGroup);
+}
+
+void blocksKvmGroupWithoutAResolvedUser()
+{
+    SystemInfo system;   // no targetUser or targetHome: identity did not resolve
+    Selection selection;
+    selection.set("virt/vmcurator", true);
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+
+    bool sawGroup = false;
+    for (const auto &step : plan) {
+        for (const auto &argument : step.command)
+            g_assert_false(argument.empty());
+
+        if (!step.command.empty() && step.command.front() == "/usr/sbin/usermod") {
+            g_assert_cmpuint(step.command.size(), >, 3);
+            g_assert_false(step.command.back().empty());
+        }
+
+        if (step.id == "kvm_group") {
+            sawGroup = true;
+            g_assert_true(step.command.empty());
+            g_assert_false(step.blockReason.empty());
+            g_assert_true(step.description.find("  ") == std::string::npos);
+        }
+    }
+    g_assert_true(sawGroup);
+}
+
 void installsAppImagesAsTheUser()
 {
     SystemInfo system;
@@ -418,6 +510,7 @@ void createsUserScopeDesktopEntries()
 {
     SystemInfo system;
     system.targetUser = "tester";
+    system.targetHome = "/home/tester";
     Selection selection;
     selection.set("content/audacity", true);
     selection.set("comms/artcraft", true);
@@ -429,7 +522,9 @@ void createsUserScopeDesktopEntries()
             continue;
         ids.insert(step.desktop->id);
         g_assert_true(step.desktop->home == "/home/tester");
+        g_assert_true(step.desktop->home.rfind("/root", 0) != 0);
         g_assert_true(step.desktop->executable.rfind("/home/tester/Applications/", 0) == 0);
+        g_assert_true(step.desktop->executable.rfind("/root", 0) != 0);
         g_assert_false(step.desktop->iconResource.empty());
         const auto contents = desktopFileContents(*step.desktop);
         g_assert_true(contents.find("Exec=" + step.desktop->executable) != std::string::npos);
@@ -480,6 +575,9 @@ int main(int argc, char **argv)
     g_test_add_func("/plan/ghostty", installsGhosttyFromItsCopr);
     g_test_add_func("/plan/vmcurator", installsTheVmCuratorQemuStack);
     g_test_add_func("/plan/ai-tools", installsTheAiCodingToolsAsTheUser);
+    g_test_add_func("/plan/pipx-no-user", blocksPipxWithoutAResolvedUser);
+    g_test_add_func("/plan/libvirt-no-user", blocksLibvirtGroupWithoutAResolvedUser);
+    g_test_add_func("/plan/kvm-no-user", blocksKvmGroupWithoutAResolvedUser);
     g_test_add_func("/plan/appimages", installsAppImagesAsTheUser);
     g_test_add_func("/plan/appimage-desktop", createsUserScopeDesktopEntries);
     g_test_add_func("/plan/appimage-arch", usesTheArchitectureSpecificAppImage);

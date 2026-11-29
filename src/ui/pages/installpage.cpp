@@ -118,13 +118,18 @@ void InstallPage::wireSession()
             m_progress.set_fraction(m_totalSteps > 0
                                         ? static_cast<double>(m_doneSteps) / m_totalSteps
                                         : 0.0);
+            const auto blocked = m_blockReasons.find(id);
+            const bool wasBlocked = blocked != m_blockReasons.end();
             if (auto *chip = m_chips[id]) {
-                chip->set_text(ok ? "OK" : "FAILED");
+                chip->set_text(wasBlocked ? "BLOCKED" : (ok ? "OK" : "FAILED"));
                 chip->remove_css_class("neutral");
                 chip->add_css_class(ok ? "positive" : "negative");
                 chip->set_visible(true);
             }
-            appendLog(ok ? "OK" : "FAILED (exit " + std::to_string(code) + ")");
+            if (wasBlocked)
+                appendLog("BLOCKED: " + blocked->second);
+            else
+                appendLog(ok ? "OK" : "FAILED (exit " + std::to_string(code) + ")");
         });
 
     m_session.signalStepSkipped().connect(
@@ -156,9 +161,15 @@ void InstallPage::wireSession()
             const auto chip = m_chips.find(id);
             if (chip == m_chips.end() || !chip->second)
                 continue;
-            if (chip->second->get_text() != "FAILED")
+            const auto blocked = m_blockReasons.find(id);
+            if (chip->second->get_text() != "FAILED" && blocked == m_blockReasons.end())
                 continue;
-            failed += "Step: " + description + "\n" + m_stepLogs[id] + "\n---\n\n";
+            failed += "Step: " + description + "\n";
+            if (blocked != m_blockReasons.end())
+                failed += "BLOCKED: " + blocked->second + "\n";
+            else
+                failed += m_stepLogs[id];
+            failed += "\n---\n\n";
         }
         m_summary.failedSteps = failed;
 
@@ -191,6 +202,7 @@ void InstallPage::prepare()
         m_stepList.remove(*child);
     m_chips.clear();
     m_descriptions.clear();
+    m_blockReasons.clear();
     for (const auto &step : displayPlan)
         addStepRow(step);
 
@@ -246,6 +258,8 @@ void InstallPage::addStepRow(const InstallStep &step)
     m_stepList.append(*row);
     m_chips[step.id] = chip;
     m_descriptions[step.id] = step.description;
+    if (!step.blockReason.empty())
+        m_blockReasons[step.id] = step.blockReason;
 }
 
 void InstallPage::appendLog(const std::string &text)
