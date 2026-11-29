@@ -55,6 +55,17 @@
   </requires>
 
   <releases>
+    <release version="3.0.2" date="2026-11-29">
+      <description>
+        <p>Power Profile Manager installs from the LGL Toolkit COPR, and three more LGL apps join the catalogue.</p>
+        <ul>
+          <li>LGL Power Profile Manager installs from the LGL Toolkit COPR, which has a Fedora 45 chroot</li>
+          <li>LGL Games Launcher added to Game Launchers</li>
+          <li>LGL EAC v2 Checker added to Windows Compatibility</li>
+          <li>LGL Text Editor added to Communication &amp; Productivity</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0.1" date="2026-11-08">
       <description>
         <p>Essentials is more flexible, AppImages now appear in the application menu, and the AI coding tools install normally.</p>

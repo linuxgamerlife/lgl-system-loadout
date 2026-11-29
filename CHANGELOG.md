@@ -2,6 +2,16 @@
 
 ---
 
+## [3.0.2] - 2026-11-29
+
+### Added
+- LGL Games Launcher under Gaming > Game Launchers
+- LGL EAC v2 Checker under Gaming > Windows Compatibility
+- LGL Text Editor under Communication & Productivity > Text Editors
+
+### Fixed
+- LGL Power Profile Manager installs from the LGL Toolkit COPR instead of its own COPR, which has no Fedora 45 chroot
+
 ## [3.0.1] - 2026-11-08
 
 ### Changed

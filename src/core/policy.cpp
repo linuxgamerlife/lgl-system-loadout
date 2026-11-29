@@ -60,7 +60,6 @@ const std::set<std::string> &allowedCoprRepos()
         "imput/helium",
         "linuxgamerlife/lgl-cliamp",
         "linuxgamerlife/lgl-essentials",
-        "linuxgamerlife/lgl-powerprofile-manager",
         "linuxgamerlife/lgl-toolkit",
         "linuxgamerlife/lgl-vm-curator",
         "scottames/ghostty",

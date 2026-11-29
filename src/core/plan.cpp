@@ -492,12 +492,17 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         return {dnf("toolkit_lgl_keychron_helper_install", "Install lgl-keychron-helper",
                     {"lgl-keychron-helper"})};
     if (key == "toolkit/lgl_powerprofile_manager")
-        return {step("toolkit_lgl_powerprofile_manager_copr",
-                     "Enable the lgl-powerprofile-manager COPR",
-                     {"/usr/bin/dnf", "copr", "enable", "-y",
-                      "linuxgamerlife/lgl-powerprofile-manager"}),
-                dnf("toolkit_lgl_powerprofile_manager_install",
-                    "Install lgl-powerprofile-manager", {"lgl-powerprofile-manager"})};
+        return {dnf("toolkit_lgl_powerprofile_manager_install", "Install lgl-powerprofile-manager",
+                    {"lgl-powerprofile-manager"})};
+    if (key == "toolkit/lgl_games_launcher")
+        return {dnf("toolkit_lgl_games_launcher_install", "Install lgl-games-launcher",
+                    {"lgl-games-launcher"})};
+    if (key == "toolkit/lgl_eacv2_checker")
+        return {dnf("toolkit_lgl_eacv2_checker_install", "Install lgl-eacv2-checker",
+                    {"lgl-eacv2-checker"})};
+    if (key == "toolkit/lgl_text_editor")
+        return {dnf("toolkit_lgl_text_editor_install", "Install lgl-text-editor",
+                    {"lgl-text-editor"})};
 
     return {};
 }
@@ -654,7 +659,9 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
     bool toolkitCopr = selected("toolkit/lgl_scheduler_manager");
     for (const char *key :
          {"toolkit/lgl_dnf_helper", "toolkit/lgl_emoji_picker", "toolkit/lgl_colour_picker",
-          "toolkit/lgl_papercutter", "toolkit/lgl_keychron_helper"})
+          "toolkit/lgl_papercutter", "toolkit/lgl_keychron_helper",
+          "toolkit/lgl_powerprofile_manager", "toolkit/lgl_games_launcher",
+          "toolkit/lgl_eacv2_checker", "toolkit/lgl_text_editor"})
         toolkitCopr = toolkitCopr || selected(key);
     if (toolkitCopr)
         plan.push_back(step("toolkit_copr", "Enable the LGL Toolkit COPR",
@@ -663,7 +670,8 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
     for (const char *key :
          {"toolkit/lgl_scheduler_manager", "toolkit/lgl_dnf_helper",
           "toolkit/lgl_emoji_picker", "toolkit/lgl_colour_picker", "toolkit/lgl_papercutter",
-          "toolkit/lgl_keychron_helper", "toolkit/lgl_powerprofile_manager"})
+          "toolkit/lgl_keychron_helper", "toolkit/lgl_powerprofile_manager",
+          "toolkit/lgl_games_launcher", "toolkit/lgl_eacv2_checker", "toolkit/lgl_text_editor"})
         if (selected(key))
             add(key);
 
@@ -753,6 +761,9 @@ Check checkFor(const std::string &key, const SystemInfo &system)
         {"toolkit/lgl_papercutter", "lgl-papercutter"},
         {"toolkit/lgl_keychron_helper", "lgl-keychron-helper"},
         {"toolkit/lgl_powerprofile_manager", "lgl-powerprofile-manager"},
+        {"toolkit/lgl_games_launcher", "lgl-games-launcher"},
+        {"toolkit/lgl_eacv2_checker", "lgl-eacv2-checker"},
+        {"toolkit/lgl_text_editor", "lgl-text-editor"},
         {"comms/lgl_cliamp", "lgl-cliamp"},
     };
 

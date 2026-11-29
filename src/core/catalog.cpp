@@ -269,6 +269,10 @@ const std::vector<Page> &build()
                      "Open gaming platform for managing games from GOG, itch.io, and more.", 50),
                entry("gaming/heroic", "Heroic Games Launcher",
                      "Open-source launcher for the Epic Games Store and GOG.", 200),
+               entry("toolkit/lgl_games_launcher", "LGL Games Launcher",
+                     "Local game library for the titles already installed through Steam and "
+                     "Faugus.",
+                     15),
            }},
           {"Windows Compatibility",
            {
@@ -280,6 +284,10 @@ const std::vector<Page> &build()
                      "Winetricks wrapper for Proton-managed Steam games. Requires Steam to have "
                      "been launched and set up once.",
                      0, {{"gaming/steam", 0}}),
+               entry("toolkit/lgl_eacv2_checker", "LGL EAC v2 Checker",
+                     "Checks the Fedora boot-security prerequisites for Easy Anti-Cheat v2, "
+                     "including Secure Boot and TPM.",
+                     15),
            }},
           {"Proton & Compatibility Tools",
            {
@@ -368,6 +376,8 @@ const std::vector<Page> &build()
                      25),
                entry("comms/kwrite", "KWrite",
                      "KDE's lightweight text editor, with syntax highlighting.", 10),
+               entry("toolkit/lgl_text_editor", "LGL Text Editor",
+                     "Plain text editor with a live Markdown preview.", 15),
            }},
           {"Office",
            {
@@ -578,6 +588,9 @@ std::vector<std::string> iconNamesFor(const std::string &key)
         {"toolkit/lgl_powerprofile_manager", {"lgl-powerprofile-manager"}},
         {"toolkit/lgl_papercutter", {"lgl-papercutter"}},
         {"toolkit/lgl_keychron_helper", {"lgl-keychron-helper"}},
+        {"toolkit/lgl_games_launcher", {"lgl-games-launcher"}},
+        {"toolkit/lgl_eacv2_checker", {"lgl-eacv2-checker"}},
+        {"toolkit/lgl_text_editor", {"lgl-text-editor"}},
     };
 
     if (const auto found = icons.find(key); found != icons.end())
@@ -698,7 +711,10 @@ std::string sourceFor(const std::string &key)
         {"toolkit/lgl_colour_picker", "LGL Toolkit COPR"},
         {"toolkit/lgl_papercutter", "LGL Toolkit COPR"},
         {"toolkit/lgl_keychron_helper", "LGL Toolkit COPR"},
-        {"toolkit/lgl_powerprofile_manager", "COPR"},
+        {"toolkit/lgl_powerprofile_manager", "LGL Toolkit COPR"},
+        {"toolkit/lgl_games_launcher", "LGL Toolkit COPR"},
+        {"toolkit/lgl_eacv2_checker", "LGL Toolkit COPR"},
+        {"toolkit/lgl_text_editor", "LGL Toolkit COPR"},
     };
 
     const auto found = sources.find(key);
@@ -750,6 +766,7 @@ bool isLglChoice(const std::string &key)
         "toolkit/lgl_emoji_picker",      "toolkit/lgl_colour_picker",
         "toolkit/lgl_powerprofile_manager", "toolkit/lgl_papercutter",
         "toolkit/lgl_keychron_helper",
+        "toolkit/lgl_games_launcher",     "toolkit/lgl_text_editor",
     };
     return choices.count(key) > 0;
 }

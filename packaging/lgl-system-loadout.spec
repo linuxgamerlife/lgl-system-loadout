@@ -1,6 +1,6 @@
 Name:           lgl-system-loadout
-Version:        3.0.1
-Release:        2%{?dist}
+Version:        3.0.2
+Release:        1%{?dist}
 Summary:        Guided setup wizard for Fedora: gaming, content creation, and development
 
 License:        MIT
@@ -95,6 +95,11 @@ fi
 %{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %changelog
+* Sun Nov 29 2026 LinuxGamerLife - 3.0.2-1
+- Install LGL Power Profile Manager from the LGL Toolkit COPR instead of its
+  own COPR, which has no Fedora 45 chroot
+- Add LGL Games Launcher, LGL EAC v2 Checker and LGL Text Editor
+
 * Sun Nov 08 2026 LinuxGamerLife - 3.0.1-2
 - Remove Epic Games Launcher because Epic no longer publishes a Linux
   AppImage; Heroic Games Launcher remains available
