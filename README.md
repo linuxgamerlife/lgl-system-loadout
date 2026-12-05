@@ -35,7 +35,7 @@ the Flatpak update are separate sessions and ask once each.
 
 The System Update step comes first, and the remaining steps stay hidden until it
 has run or you have confirmed skipping it. The current package release is
-**3.0.1-2**.
+**3.0.2-3**.
 
 ---
 
@@ -62,8 +62,8 @@ Download the RPM matching your Fedora release from the
 [latest GitHub release](https://github.com/linuxgamerlife/lgl-system-loadout/releases/latest)
 and open it in Discover.
 
-- `lgl-system-loadout-3.0.1-2.fc45.x86_64.rpm` (Fedora 45)
-- Use the `fc44` for Fedora 44.
+- `lgl-system-loadout-3.0.2-3.fc45.x86_64.rpm` (Fedora 45)
+- `lgl-system-loadout-3.0.2-3.fc44.x86_64.rpm` (Fedora 44)
 
 After installing from Discover, close it and launch the app from your
 application menu rather than from the Discover install screen.
