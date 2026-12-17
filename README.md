@@ -5,7 +5,7 @@
 **Get a fresh Fedora install ready for gaming, content creation, and development without the terminal.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Fedora](https://img.shields.io/badge/Fedora-43%20%7C%2044%20%7C%2045-blue?logo=fedora&logoColor=white)](https://fedoraproject.org)
+[![Fedora](https://img.shields.io/badge/Fedora-44%20%7C%2045-blue?logo=fedora&logoColor=white)](https://fedoraproject.org)
 [![GTK](https://img.shields.io/badge/GTK-4-blue?logo=gtk&logoColor=white)](https://www.gtk.org)
 <p align="center">
   <a href="https://ko-fi.com/G2G3V70LW">
