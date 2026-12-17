@@ -308,6 +308,31 @@ void installsTheVmCuratorQemuStack()
             qemu = qemu || argument == "qemu-system-x86";
     g_assert_true(qemu);
 
+    bool coprEnabled = false;
+    bool oldCopr = false;
+    bool curatorInstalled = false;
+    bool oldCurator = false;
+    for (const auto &step : plan) {
+        if (step.command.size() >= 3 && step.command[0] == "/usr/bin/dnf" &&
+            step.command[1] == "copr" && step.command[2] == "enable") {
+            for (const auto &argument : step.command) {
+                coprEnabled = coprEnabled || argument == "linuxgamerlife/lgl-essentials";
+                oldCopr = oldCopr || argument == "linuxgamerlife/lgl-vm-curator";
+            }
+        }
+        if (step.command.size() >= 3 && step.command[0] == "/usr/bin/dnf" &&
+            step.command[1] == "-y" && step.command[2] == "install") {
+            for (const auto &argument : step.command) {
+                curatorInstalled = curatorInstalled || argument == "lgl-vm-curator";
+                oldCurator = oldCurator || argument == "vm-curator";
+            }
+        }
+    }
+    g_assert_true(coprEnabled);
+    g_assert_false(oldCopr);
+    g_assert_true(curatorInstalled);
+    g_assert_false(oldCurator);
+
     SystemInfo arm;
     arm.architecture = "aarch64";
     const auto armPlan = buildPlan(selection, arm, "/run/lgl-abc123");

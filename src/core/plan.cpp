@@ -386,7 +386,7 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
     if (key == "virt/virt_viewer")
         return {dnf("virt_virt_viewer", "Install virt-viewer", {"virt-viewer"})};
     if (key == "virt/vmcurator") {
-        const std::vector<std::string> bundle{"vm-curator", qemuSystemPackage(system),
+        const std::vector<std::string> bundle{"lgl-vm-curator", qemuSystemPackage(system),
                                               "edk2-ovmf", "virt-viewer", "qemu-ui-sdl",
                                               "passt", "swtpm", "dnsmasq", "iproute",
                                               "nftables"};
@@ -394,8 +394,8 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         std::vector<std::string> check{"/usr/bin/rpm", "-q", "--quiet"};
         command.insert(command.end(), bundle.begin(), bundle.end());
         check.insert(check.end(), bundle.begin(), bundle.end());
-        Steps result{step("virt_vmcurator_copr", "Enable the VM Curator COPR",
-                          {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-vm-curator"}),
+        Steps result{step("virt_vmcurator_copr", "Enable the LGL Essentials COPR",
+                          {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-essentials"}),
                      step("virt_vmcurator_install", "Install VM Curator and its runtime support",
                           std::move(command), false, std::move(check))};
         // Without a resolved account there is no safe usermod target, so block the
@@ -794,7 +794,7 @@ Check checkFor(const std::string &key, const SystemInfo &system)
         {"virt/libvirt", "libvirt"},
         {"virt/virt_install", "virt-install"},
         {"virt/virt_viewer", "virt-viewer"},
-        {"virt/vmcurator", "vm-curator"},
+        {"virt/vmcurator", "lgl-vm-curator"},
         {"browsers/firefox", "firefox"},
         {"browsers/chromium", "chromium"},
         {"browsers/brave", "brave-browser"},
@@ -890,7 +890,7 @@ Check checkFor(const std::string &key, const SystemInfo &system)
     }
     if (key == "virt/vmcurator") {
         Check check;
-        check.any.push_back({"/usr/bin/rpm", "-q", "--quiet", "vm-curator",
+        check.any.push_back({"/usr/bin/rpm", "-q", "--quiet", "lgl-vm-curator",
                              qemuSystemPackage(system)});
         return check;
     }

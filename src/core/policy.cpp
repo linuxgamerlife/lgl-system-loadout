@@ -61,7 +61,6 @@ const std::set<std::string> &allowedCoprRepos()
         "linuxgamerlife/lgl-cliamp",
         "linuxgamerlife/lgl-essentials",
         "linuxgamerlife/lgl-toolkit",
-        "linuxgamerlife/lgl-vm-curator",
         "scottames/ghostty",
     };
     return repos;

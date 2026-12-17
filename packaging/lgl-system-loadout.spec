@@ -1,6 +1,6 @@
 Name:           lgl-system-loadout
 Version:        3.0.2
-Release:        3%{?dist}
+Release:        4%{?dist}
 Summary:        Guided setup wizard for Fedora: gaming, content creation, and development
 
 License:        MIT
@@ -95,6 +95,9 @@ fi
 %{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %changelog
+* Thu Dec 17 2026 LinuxGamerLife - 3.0.2-4
+- Install LGL VM Curator from the LGL Essentials COPR as lgl-vm-curator
+
 * Sun Nov 29 2026 LinuxGamerLife - 3.0.2-3
 - Bundle the LGL Games Launcher, LGL Text Editor and LGL EAC v2 Checker icons
   so their cards show artwork before the app is installed

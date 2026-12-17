@@ -557,7 +557,7 @@ std::vector<std::string> iconNamesFor(const std::string &key)
 
         {"virt/virtmanager", {"virt-manager", "org.virt-manager.virt-manager"}},
         {"virt/virt_viewer", {"virt-viewer", "remote-viewer"}},
-        {"virt/vmcurator", {"vm-curator"}},
+        {"virt/vmcurator", {"lgl-vm-curator"}},
 
         {"browsers/firefox", {"firefox"}},
         {"browsers/chromium", {"chromium-browser", "chromium"}},
@@ -688,7 +688,7 @@ std::string sourceFor(const std::string &key)
 
         {"virt/virtmanager", "Fedora"},          {"virt/libvirt", "Fedora"},
         {"virt/virt_install", "Fedora"},         {"virt/virt_viewer", "Fedora"},
-        {"virt/vmcurator", "COPR"},
+        {"virt/vmcurator", "LGL Essentials COPR"},
 
         {"browsers/firefox", "Fedora"},          {"browsers/chromium", "Fedora"},
         {"browsers/chrome", "Flatpak"},          {"browsers/brave", "Brave repo"},
