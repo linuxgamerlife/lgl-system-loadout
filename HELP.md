@@ -60,12 +60,12 @@ system. After that you can move between steps freely, and your choices are kept.
 - **System Update** - a full update, recommended before anything else.
 - **Repositories** - RPM Fusion Free and NonFree.
 - **Essentials** - any number of file managers and terminals, plus optional Wi-Fi support for laptops.
+- **LGL Tool Kit** - small utilities from LinuxGamerLife.
 - **System Tools** - command-line and desktop utilities, plus two system tweaks.
-- **Remote Access** - Moonlight, Sunshine, Parsec and Tailscale.
-- **Development Tools** - Python tooling, git, Zed, GitHub Desktop, opencode and Pi.
+- **Remote Access** - Moonlight, Sunshine, Parsec, Punktfunk and Tailscale.
+- **Development Tools** - Python tooling, git, Zed, GitHub Desktop, opencode and Herdr.
 - **Multimedia & Codecs** - ffmpeg, GStreamer plugins and VLC.
-- **Content Creation** - OBS Studio, the Audacity 4.0.1 AppImage, yt-dlp, and
-  pointers to FilmCraft and SoundCraft through the ArtCraft launcher.
+- **Content Creation** - OBS Studio, the Audacity 4.0.1 AppImage, and yt-dlp.
 - **GPU Drivers** - AMD driver packages. NVIDIA needs manual steps, which the
   step explains.
 - **Gaming** - launchers, compatibility tools, overlays and controller support.
@@ -75,7 +75,6 @@ system. After that you can move between steps freely, and your choices are kept.
 - **CachyOS Kernel** - an optional performance kernel. Secure Boot must be off.
   Selecting the kernel or its matching headers also enables the SELinux
   `domain_kernel_load_modules` boolean permanently.
-- **LGL Tool Kit** - small utilities from LinuxGamerLife.
 - **Review Selections** - the full list of steps that will run, and a disk check.
 - **Install Now** - review the plan, then choose Start Installation. Progress and output appear here.
 - **Setup Complete** - a summary, any failed steps, and the option to reboot.
@@ -110,9 +109,8 @@ folder as you, with no password. After the download, the app adds a desktop
 entry and icon under `~/.local/share`, so the launcher appears in your
 application menu without running it first.
 
-opencode and Pi also install as you, into your home directory. opencode
-installs tar first, and Pi installs Node.js and npm first, through the normal
-package session.
+opencode and Herdr also install as you, into your home directory. Both install
+tar first through the normal package session.
 
 ## Shortcuts
 

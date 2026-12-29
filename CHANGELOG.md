@@ -2,6 +2,24 @@
 
 ---
 
+## [3.0.3] - 2026-12-29
+
+### Added
+- Herdr replaces Pi in Development Tools and is marked LGL's Choice
+- Punktfunk on Remote Access, installed from Punktfunk's own Flatpak repository and marked LGL's Choice
+
+### Changed
+- LGL Tool Kit moved directly after Essentials; LGL Text Editor, LGL Games Launcher and LGL EAC v2 Checker moved there from Communication & Productivity and Gaming
+- LGL's Choice moved from Moonlight and Sunshine to Parsec and Punktfunk
+- LGL CLIamp installs from the LGL Essentials COPR instead of its own COPR
+- Brave and Google Chrome removed from Browsers
+
+### Removed
+- ArtCraft section from Content Creation; the ArtCraft Launcher remains under Communication & Productivity
+
+### Fixed
+- The Update page output log card stays fully visible at the bottom and scrolls internally while long output runs
+
 ## [3.0.2] - 2026-11-29
 
 ### Added

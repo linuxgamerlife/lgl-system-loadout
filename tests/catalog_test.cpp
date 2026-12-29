@@ -39,6 +39,69 @@ void requirementsReferenceRealItems()
             g_assert_nonnull(catalog::item(requirement.key));
 }
 
+bool isOnPage(const std::string &pageId, const std::string &key)
+{
+    const auto *page = catalog::page(pageId);
+    if (!page)
+        return false;
+    for (const auto &section : page->sections)
+        for (const auto &item : section.items)
+            if (item.key == key)
+                return true;
+    return false;
+}
+
+void toolkitPageFollowsEssentials()
+{
+    const auto &pages = catalog::pages();
+    bool found = false;
+    for (std::size_t index = 0; index + 1 < pages.size(); ++index) {
+        if (pages[index].id == "essentials") {
+            g_assert_true(pages[index + 1].id == "toolkit");
+            found = true;
+        }
+    }
+    g_assert_true(found);
+}
+
+void toolkitItemsLiveOnToolkitPage()
+{
+    for (const char *key : {"toolkit/lgl_text_editor", "toolkit/lgl_games_launcher",
+                            "toolkit/lgl_eacv2_checker"})
+        g_assert_true(isOnPage("toolkit", key));
+    g_assert_false(isOnPage("communication", "toolkit/lgl_text_editor"));
+    g_assert_false(isOnPage("gaming", "toolkit/lgl_games_launcher"));
+    g_assert_false(isOnPage("gaming", "toolkit/lgl_eacv2_checker"));
+}
+
+void contentPageHasNoArtCraftManualOptions()
+{
+    const auto *content = catalog::page("content");
+    g_assert_nonnull(content);
+    for (const auto &section : content->sections) {
+        g_assert_true(section.manual.empty());
+        for (const auto &item : section.items) {
+            g_assert_true(item.label.find("FilmCraft") == std::string::npos);
+            g_assert_true(item.label.find("SoundCraft") == std::string::npos);
+            g_assert_true(item.key.find("filmcraft") == std::string::npos);
+            g_assert_true(item.key.find("soundcraft") == std::string::npos);
+        }
+    }
+    g_assert_nonnull(catalog::item("comms/artcraft"));
+}
+
+void removedItemsAndNewItemsAreCatalogued()
+{
+    g_assert_null(catalog::item("browsers/brave"));
+    g_assert_null(catalog::item("browsers/chrome"));
+    g_assert_null(catalog::item("development/pi"));
+    g_assert_nonnull(catalog::item("development/herdr"));
+    g_assert_nonnull(catalog::item("systools/punktfunk"));
+    g_assert_nonnull(catalog::item("browsers/vivaldi"));
+    g_assert_nonnull(catalog::item("browsers/chromium"));
+    g_assert_nonnull(catalog::item("browsers/edge"));
+}
+
 void pageLookupWorks()
 {
     g_assert_nonnull(catalog::page("gaming"));
@@ -124,6 +187,10 @@ int main(int argc, char **argv)
     g_test_init(&argc, &argv, nullptr);
     g_test_add_func("/catalog/unique", hasUniqueKeysAndPages);
     g_test_add_func("/catalog/requirements", requirementsReferenceRealItems);
+    g_test_add_func("/catalog/toolkit-order", toolkitPageFollowsEssentials);
+    g_test_add_func("/catalog/toolkit-items", toolkitItemsLiveOnToolkitPage);
+    g_test_add_func("/catalog/content-artcraft", contentPageHasNoArtCraftManualOptions);
+    g_test_add_func("/catalog/removed-items", removedItemsAndNewItemsAreCatalogued);
     g_test_add_func("/catalog/lookup", pageLookupWorks);
     g_test_add_func("/catalog/chained", reportsChainedRequirements);
     g_test_add_func("/catalog/essentials", essentialsHasChoicesAndWifi);

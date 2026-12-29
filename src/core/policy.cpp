@@ -58,7 +58,6 @@ const std::set<std::string> &allowedCoprRepos()
         "bieszczaders/kernel-cachyos-addons",
         "faugus/faugus-launcher",
         "imput/helium",
-        "linuxgamerlife/lgl-cliamp",
         "linuxgamerlife/lgl-essentials",
         "linuxgamerlife/lgl-toolkit",
         "scottames/ghostty",
@@ -70,7 +69,6 @@ const std::set<std::string> &allowedCoprRepos()
 const std::set<std::string> &allowedDownloadHosts()
 {
     static const std::set<std::string> hosts{
-        "brave-browser-rpm-release.s3.brave.com",
         "download1.rpmfusion.org",
         "packages.microsoft.com",
         "repo.vivaldi.com",
@@ -107,6 +105,9 @@ const std::vector<Op> &allowList()
 
         {"/usr/bin/flatpak",
          {fixed("install"), fixed("-y"), fixed("--system"), fixed("flathub"), package()}},
+        {"/usr/bin/flatpak",
+         {fixed("install"), fixed("-y"), fixed("--system"),
+          fixed("https://flatpak.unom.io/io.unom.punktfunk.flatpakref")}},
         {"/usr/bin/flatpak",
          {fixed("remote-add"), fixed("--if-not-exists"), fixed("--system"), fixed("flathub"),
           fixed("https://flathub.org/repo/flathub.flatpakrepo")}},

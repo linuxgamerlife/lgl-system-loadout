@@ -6,7 +6,6 @@
     <file alias="icons/app.zen_browser.zen.svg">data/icons/app.zen_browser.zen.svg</file>
     <file alias="icons/artcraft.png">data/icons/artcraft.png</file>
     <file alias="icons/audacity.png">data/icons/audacity.png</file>
-    <file alias="icons/brave-browser.svg">data/icons/brave-browser.svg</file>
     <file alias="icons/cachyos.png">data/icons/cachyos.png</file>
     <file alias="icons/chromium-browser.png">data/icons/chromium-browser.png</file>
     <file alias="icons/com.discordapp.Discord.svg">data/icons/com.discordapp.Discord.svg</file>
@@ -19,13 +18,12 @@
     <file alias="icons/com.vysp3r.ProtonPlus.png">data/icons/com.vysp3r.ProtonPlus.png</file>
     <file alias="icons/distrobox.png">data/icons/distrobox.png</file>
     <file alias="icons/dolphin.png">data/icons/dolphin.png</file>
-    <file alias="icons/filmcraft.png">data/icons/filmcraft.png</file>
     <file alias="icons/firefox.svg">data/icons/firefox.svg</file>
     <file alias="icons/foot.png">data/icons/foot.png</file>
     <file alias="icons/ghostty.png">data/icons/ghostty.png</file>
-    <file alias="icons/google-chrome.svg">data/icons/google-chrome.svg</file>
     <file alias="icons/goverlay.svg">data/icons/goverlay.svg</file>
     <file alias="icons/helium.png">data/icons/helium.png</file>
+    <file alias="icons/herdr.png">data/icons/herdr.png</file>
     <file alias="icons/io.github.Faugus.faugus-launcher.svg">data/icons/io.github.Faugus.faugus-launcher.svg</file>
     <file alias="icons/io.github.shiftey.Desktop.svg">data/icons/io.github.shiftey.Desktop.svg</file>
     <file alias="icons/io.gitlab.librewolf-community.svg">data/icons/io.gitlab.librewolf-community.svg</file>
@@ -52,9 +50,8 @@
     <file alias="icons/one.ablaze.floorp.svg">data/icons/one.ablaze.floorp.svg</file>
     <file alias="icons/opencode.png">data/icons/opencode.png</file>
     <file alias="icons/org.telegram.desktop.svg">data/icons/org.telegram.desktop.svg</file>
-    <file alias="icons/pi.png">data/icons/pi.png</file>
     <file alias="icons/podman.png">data/icons/podman.png</file>
-    <file alias="icons/soundcraft.png">data/icons/soundcraft.png</file>
+    <file alias="icons/punktfunk.png">data/icons/punktfunk.png</file>
     <file alias="icons/steam.png">data/icons/steam.png</file>
     <file alias="icons/sunshine.png">data/icons/sunshine.png</file>
     <file alias="icons/tailscale.png">data/icons/tailscale.png</file>

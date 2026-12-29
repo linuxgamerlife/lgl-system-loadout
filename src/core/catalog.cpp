@@ -58,6 +58,45 @@ const std::vector<Page> &build()
            "If you installed this on a laptop connected by Ethernet and plan to use Wi-Fi "
            "later, select these now."}}},
 
+        {"toolkit",
+         "LGL Tool Kit",
+         "Small utilities from LinuxGamerLife, distributed through the LGL Toolkit COPR.",
+         {{"LGL Tool Kit",
+           {
+               entry("toolkit/lgl_scheduler_manager", "LGL Scheduler Manager",
+                     "Manage sched-ext BPF schedulers: start, stop, switch schedulers, and "
+                     "browse per-scheduler flags. Installs scx-tools and scx-scheds if needed; "
+                     "that prerequisite may replace conflicting packages.",
+                     60),
+               entry("toolkit/lgl_dnf_helper", "LGL DNF Helper",
+                     "Inspect installed RPM packages and DNF5 dependencies: what a package is, "
+                     "why it is installed, and what depends on it.",
+                     15),
+               entry("toolkit/lgl_emoji_picker", "LGL Emoji Picker",
+                     "Emoji picker with search, recent history, and Wayland and X11 clipboard "
+                     "support.",
+                     15),
+               entry("toolkit/lgl_colour_picker", "LGL Colour Picker",
+                     "Sample a colour from the screen and copy it in ready-to-paste formats.", 15),
+               entry("toolkit/lgl_powerprofile_manager", "LGL Power Profile Manager",
+                     "Switch between tuned and power-profiles-daemon profiles.", 15),
+               entry("toolkit/lgl_papercutter", "LGL Papercutter",
+                     "Resize, position, zoom, and crop wallpapers to fit your display.", 15),
+               entry("toolkit/lgl_keychron_helper", "LGL Keychron Helper",
+                     "Configure and update supported Keychron devices, including the udev rules.",
+                     15),
+               entry("toolkit/lgl_text_editor", "LGL Text Editor",
+                     "Plain text editor with a live Markdown preview.", 15),
+               entry("toolkit/lgl_games_launcher", "LGL Games Launcher",
+                     "Local game library for the titles already installed through Steam and "
+                     "Faugus.",
+                     15),
+               entry("toolkit/lgl_eacv2_checker", "LGL EAC v2 Checker",
+                     "Checks the Fedora boot-security prerequisites for Easy Anti-Cheat v2, "
+                     "including Secure Boot and TPM.",
+                     15),
+           }}}},
+
         {"repositories",
          "Repositories",
          "Select which repositories to enable. RPM Fusion is required for most multimedia, "
@@ -126,6 +165,10 @@ const std::vector<Page> &build()
                      "Low-latency remote desktop for gaming and creative work. Create or join a "
                      "session after signing in.",
                      120),
+               entry("systools/punktfunk", "Punktfunk",
+                     "Low-latency game and desktop streaming client from Punktfunk, installed "
+                     "from Punktfunk's own Flatpak repository.",
+                     200),
                entry("systools/tailscale", "Tailscale",
                      "Mesh VPN for reaching your machines from anywhere. Install from the Fedora "
                      "repositories; sign in with tailscale up afterwards.",
@@ -169,10 +212,10 @@ const std::vector<Page> &build()
                      "Terminal-based AI coding agent. Installs to ~/.opencode/bin and links into "
                      "~/.local/bin, then updates itself.",
                      100),
-               entry("development/pi", "Pi",
-                     "Minimal agent harness from pi.dev. Installs Node.js and npm first, then "
-                     "installs into ~/.local/bin and updates itself.",
-                     150),
+               entry("development/herdr", "Herdr",
+                     "Terminal and coding-agent workspace that keeps agents running. Installs "
+                     "to ~/.local/share/herdr-app with a launcher, then updates itself.",
+                     130),
            }}}},
 
         {"multimedia",
@@ -209,23 +252,7 @@ const std::vector<Page> &build()
            {
                entry("content/ytdlp", "yt-dlp",
                      "Audio and video downloader. Installs pipx first if needed.", 20),
-           }},
-          {"ArtCraft",
-           {},
-           {ManualOption{"FilmCraft",
-                         "For FilmCraft, install the ArtCraft launcher and install it from "
-                         "there.",
-                         "",
-                         {{"/usr/bin/find", "{home}/Applications/", "-maxdepth", "1",
-                           "-iname", "*filmcraft*.AppImage", "-executable", "-print", "-quit"}},
-                         false, "AppImage", "/"},
-            ManualOption{"SoundCraft",
-                         "For SoundCraft, install the ArtCraft launcher and install it from "
-                         "there.",
-                         "",
-                         {{"/usr/bin/find", "{home}/Applications/", "-maxdepth", "1",
-                           "-iname", "*soundcraft*.AppImage", "-executable", "-print", "-quit"}},
-                         false, "AppImage", "/"}}}}},
+           }}}},
 
         {"graphics",
          "GPU Drivers",
@@ -269,10 +296,6 @@ const std::vector<Page> &build()
                      "Open gaming platform for managing games from GOG, itch.io, and more.", 50),
                entry("gaming/heroic", "Heroic Games Launcher",
                      "Open-source launcher for the Epic Games Store and GOG.", 200),
-               entry("toolkit/lgl_games_launcher", "LGL Games Launcher",
-                     "Local game library for the titles already installed through Steam and "
-                     "Faugus.",
-                     15),
            }},
           {"Windows Compatibility",
            {
@@ -284,10 +307,6 @@ const std::vector<Page> &build()
                      "Winetricks wrapper for Proton-managed Steam games. Requires Steam to have "
                      "been launched and set up once.",
                      0, {{"gaming/steam", 0}}),
-               entry("toolkit/lgl_eacv2_checker", "LGL EAC v2 Checker",
-                     "Checks the Fedora boot-security prerequisites for Easy Anti-Cheat v2, "
-                     "including Secure Boot and TPM.",
-                     15),
            }},
           {"Proton & Compatibility Tools",
            {
@@ -339,10 +358,6 @@ const std::vector<Page> &build()
                      "Open-source Chrome base. No Google account required.", 300),
                entry("browsers/edge", "Microsoft Edge",
                      "Chromium-based browser with Microsoft account sync.", 400),
-               entry("browsers/brave", "Brave",
-                     "Privacy-focused browser with built-in ad blocking.", 415),
-               entry("browsers/chrome", "Google Chrome",
-                     "Full Chrome with Widevine DRM and Google sync.", 200),
            }},
           {"Mozilla-based",
            {
@@ -376,8 +391,6 @@ const std::vector<Page> &build()
                      25),
                entry("comms/kwrite", "KWrite",
                      "KDE's lightweight text editor, with syntax highlighting.", 10),
-               entry("toolkit/lgl_text_editor", "LGL Text Editor",
-                     "Plain text editor with a live Markdown preview.", 15),
            }},
           {"Office",
            {
@@ -419,35 +432,6 @@ const std::vector<Page> &build()
                      "or the kernel also enables the SELinux domain_kernel_load_modules boolean "
                      "permanently.",
                      80),
-           }}}},
-
-        {"toolkit",
-         "LGL Tool Kit",
-         "Small utilities from LinuxGamerLife, distributed through the LGL Toolkit COPR.",
-         {{"LGL Tool Kit",
-           {
-               entry("toolkit/lgl_scheduler_manager", "LGL Scheduler Manager",
-                     "Manage sched-ext BPF schedulers: start, stop, switch schedulers, and "
-                     "browse per-scheduler flags. Installs scx-tools and scx-scheds if needed; "
-                     "that prerequisite may replace conflicting packages.",
-                     60),
-               entry("toolkit/lgl_dnf_helper", "LGL DNF Helper",
-                     "Inspect installed RPM packages and DNF5 dependencies: what a package is, "
-                     "why it is installed, and what depends on it.",
-                     15),
-               entry("toolkit/lgl_emoji_picker", "LGL Emoji Picker",
-                     "Emoji picker with search, recent history, and Wayland and X11 clipboard "
-                     "support.",
-                     15),
-               entry("toolkit/lgl_colour_picker", "LGL Colour Picker",
-                     "Sample a colour from the screen and copy it in ready-to-paste formats.", 15),
-               entry("toolkit/lgl_powerprofile_manager", "LGL Power Profile Manager",
-                     "Switch between tuned and power-profiles-daemon profiles.", 15),
-               entry("toolkit/lgl_papercutter", "LGL Papercutter",
-                     "Resize, position, zoom, and crop wallpapers to fit your display.", 15),
-               entry("toolkit/lgl_keychron_helper", "LGL Keychron Helper",
-                     "Configure and update supported Keychron devices, including the udev rules.",
-                     15),
            }}}},
     };
     return pages;
@@ -514,7 +498,7 @@ std::vector<std::string> iconNamesFor(const std::string &key)
 
         {"manual:Zed", {"dev.zed.Zed", "zed"}},
         {"development/opencode", {"opencode"}},
-        {"development/pi", {"pi"}},
+        {"development/herdr", {"herdr"}},
         {"comms/kate", {"kate"}},
         {"comms/kwrite", {"kwrite"}},
 
@@ -529,6 +513,7 @@ std::vector<std::string> iconNamesFor(const std::string &key)
         {"systools/sunshine", {"dev.lizardbyte.app.Sunshine", "sunshine"}},
         {"systools/tailscale", {"tailscale"}},
         {"systools/parsec", {"com.parsecgaming.parsec", "parsec"}},
+        {"systools/punktfunk", {"io.unom.punktfunk", "punktfunk"}},
         {"systools/timeshift", {"timeshift"}},
         {"systools/flatseal", {"com.github.tchx84.Flatseal", "flatseal"}},
 
@@ -561,8 +546,6 @@ std::vector<std::string> iconNamesFor(const std::string &key)
 
         {"browsers/firefox", {"firefox"}},
         {"browsers/chromium", {"chromium-browser", "chromium"}},
-        {"browsers/chrome", {"google-chrome", "com.google.Chrome"}},
-        {"browsers/brave", {"brave-browser", "com.brave.Browser"}},
         {"browsers/vivaldi", {"vivaldi", "vivaldi-stable"}},
         {"browsers/edge", {"microsoft-edge", "microsoft-edge-stable"}},
         {"browsers/helium", {"helium", "helium-bin"}},
@@ -602,10 +585,6 @@ std::string iconResourceFor(const std::string &key)
 {
     if (key == "content/audacity")
         return "/com/linuxgamerlife/loadout/icons/audacity.png";
-    if (key == "manual:FilmCraft")
-        return "/com/linuxgamerlife/loadout/icons/filmcraft.png";
-    if (key == "manual:SoundCraft")
-        return "/com/linuxgamerlife/loadout/icons/soundcraft.png";
     if (key == "virt/vmcurator")
         return "/com/linuxgamerlife/loadout/icons/vm-curator.png";
     if (key == "comms/artcraft")
@@ -634,8 +613,10 @@ std::string iconResourceFor(const std::string &key)
         return "/com/linuxgamerlife/loadout/icons/zed.png";
     if (key == "development/opencode")
         return "/com/linuxgamerlife/loadout/icons/opencode.png";
-    if (key == "development/pi")
-        return "/com/linuxgamerlife/loadout/icons/pi.png";
+    if (key == "development/herdr")
+        return "/com/linuxgamerlife/loadout/icons/herdr.png";
+    if (key == "systools/punktfunk")
+        return "/com/linuxgamerlife/loadout/icons/punktfunk.png";
     if (key == "cachyos/kernel")
         return "/com/linuxgamerlife/loadout/icons/cachyos.png";
     if (key == "cachyos/kernel_devel")
@@ -662,12 +643,12 @@ std::string sourceFor(const std::string &key)
         {"systools/podman", "Fedora"},           {"systools/tailscale", "Fedora"},
         {"systools/tldr", "pipx"},               {"systools/flatseal", "Flatpak"},
         {"systools/moonlight", "Flatpak"},       {"systools/sunshine", "Flatpak"},
-        {"systools/parsec", "Flatpak"},
+        {"systools/parsec", "Flatpak"},          {"systools/punktfunk", "Punktfunk Flatpak"},
 
         {"python/pip", "Fedora"},                {"python/pipx", "Fedora"},
         {"python/git", "Fedora"},                {"python/zed", "Flatpak"},
         {"python/github_desktop", "Flatpak"},
-        {"development/opencode", "opencode.ai"}, {"development/pi", "pi.dev"},
+        {"development/opencode", "opencode.ai"}, {"development/herdr", "herdr.dev"},
 
         {"media/ffmpeg", "RPM Fusion"},          {"media/gst_bad_free_extras", "RPM Fusion"},
         {"media/gst_bad_nonfree", "RPM Fusion"}, {"media/vlc", "RPM Fusion"},
@@ -691,7 +672,6 @@ std::string sourceFor(const std::string &key)
         {"virt/vmcurator", "LGL Essentials COPR"},
 
         {"browsers/firefox", "Fedora"},          {"browsers/chromium", "Fedora"},
-        {"browsers/chrome", "Flatpak"},          {"browsers/brave", "Brave repo"},
         {"browsers/vivaldi", "Vivaldi repo"},    {"browsers/edge", "Microsoft repo"},
         {"browsers/helium", "COPR"},             {"browsers/librewolf", "Flatpak"},
         {"browsers/waterfox", "Flatpak"},        {"browsers/zen", "Flatpak"},
@@ -700,7 +680,7 @@ std::string sourceFor(const std::string &key)
         {"comms/office_calc", "Fedora"},         {"comms/office_writer", "Fedora"},
         {"comms/kate", "Fedora"},                {"comms/kwrite", "Fedora"},
         {"comms/discord", "Flatpak"},            {"comms/telegram", "Flatpak"},
-        {"comms/spotify", "Flatpak"},            {"comms/lgl_cliamp", "COPR"},
+        {"comms/spotify", "Flatpak"},            {"comms/lgl_cliamp", "LGL Essentials COPR"},
         {"comms/artcraft", "AppImage"},
 
         {"cachyos/kernel", "COPR"},              {"cachyos/kernel_devel", "COPR"},
@@ -732,9 +712,11 @@ bool isLglChoice(const std::string &key)
         "systools/cmatrix",         "systools/cbonsai",
         "systools/podman",          "systools/timeshift",
         "systools/distrobox",
-        "systools/flatseal",        "systools/moonlight",
-        "systools/sunshine",        "systools/tailscale",
+        "systools/flatseal",        "systools/parsec",
+        "systools/tailscale",       "systools/punktfunk",
         "systools/nm_wait_online",  "systools/clean_cache",
+
+        "development/herdr",
 
         "python/git",
         "python/pip",               "python/pipx",

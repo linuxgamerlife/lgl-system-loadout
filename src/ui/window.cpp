@@ -87,6 +87,7 @@ const std::vector<Step> &steps()
         {"update", "System Update", "A full update is recommended before installing anything."},
         {"repositories", "Repositories", "RPM Fusion provides the packages most of this wizard installs."},
         {"essentials", "Essentials", "A file manager, a terminal, and optional Wi-Fi support."},
+        {"toolkit", "LGL Tool Kit", "Small utilities from LinuxGamerLife."},
         {"system-tools", "System Tools", "Essential command-line and system utilities."},
         {"remote-access", "Remote Access", "Stream games, control another machine, or reach your systems from anywhere."},
         {"development", "Development Tools", "Python, package managers, editors, and CLI utilities."},
@@ -98,7 +99,6 @@ const std::vector<Step> &steps()
         {"browsers", "Browsers", "Web browsers and the repositories that provide them."},
         {"communication", "Communication & Productivity", "Chat, email, office, and music applications."},
         {"kernel", "CachyOS Kernel", "A performance-optimised kernel with better scheduling."},
-        {"toolkit", "LGL Tool Kit", "Small utilities from LinuxGamerLife."},
         {"review", "Review Selections", "Confirm everything before the installation begins."},
         {"install", "Install Now", "Review the plan, then start the installation."},
         {"done", "Setup Complete", "What was installed, and what to do next."},
@@ -212,6 +212,7 @@ void Window::buildBody()
     paned->set_start_child(*sidebar);
 
     m_stack.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
+    m_stack.set_vhomogeneous(false);
     m_stack.set_vexpand(true);
 
     auto *contentScroller = Gtk::make_managed<Gtk::ScrolledWindow>();
@@ -276,6 +277,8 @@ void Window::buildPages()
                                      m_system, changed, notifyText));
     m_pages.push_back(new SelectPage(*catalog::page("essentials"), m_selection, m_checker,
                                      m_system, changed, notifyText, false));
+    m_pages.push_back(new SelectPage(*catalog::page("toolkit"), m_selection, m_checker,
+                                     m_system, changed, notifyText));
 
     for (const char *id : {"system-tools", "remote-access", "development", "multimedia", "content"})
         m_pages.push_back(new SelectPage(*catalog::page(id), m_selection, m_checker, m_system,
@@ -283,8 +286,8 @@ void Window::buildPages()
 
     m_pages.push_back(new GpuPage(m_selection, m_checker, m_system, changed));
 
-    for (const char *id : {"gaming", "virtualisation", "browsers", "communication", "kernel",
-                           "toolkit"})
+    for (const char *id :
+         {"gaming", "virtualisation", "browsers", "communication", "kernel"})
         m_pages.push_back(new SelectPage(*catalog::page(id), m_selection, m_checker, m_system,
                                          changed, notifyText));
 
@@ -528,8 +531,7 @@ void Window::showAbout()
                         "owners. They are used here only to identify the applications this wizard "
                         "installs, and that use does not imply any affiliation with or endorsement "
                         "by them."),
-             wrapCredit("FilmCraft and SoundCraft icons © ArtCraft Team and contributors, MIT OR "
-                        "Apache-2.0. The ArtCraft launcher mark is a trademark of the ArtCraft Team, "
+             wrapCredit("The ArtCraft launcher mark is a trademark of the ArtCraft Team, "
                         "used only to identify ArtCraft Launcher.")});
         m_about->set_license_type(Gtk::License::MIT_X11);
         m_about->set_logo(appIcon());

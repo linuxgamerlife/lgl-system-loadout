@@ -1,6 +1,6 @@
 Name:           lgl-system-loadout
-Version:        3.0.2
-Release:        4%{?dist}
+Version:        3.0.3
+Release:        1%{?dist}
 Summary:        Guided setup wizard for Fedora: gaming, content creation, and development
 
 License:        MIT
@@ -95,6 +95,15 @@ fi
 %{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %changelog
+* Tue Dec 29 2026 LinuxGamerLife - 3.0.3-1
+- Fix the Update page output so its bordered log card stays visible at the
+  bottom
+- Move LGL Tool Kit after Essentials and add Text Editor, Games Launcher and
+  EAC v2 Checker
+- Replace Pi with Herdr, add Punktfunk, remove Brave and Chrome, and remove the
+  ArtCraft Content Creation pointers
+- Install lgl-cliamp from the LGL Essentials COPR
+
 * Thu Dec 17 2026 LinuxGamerLife - 3.0.2-4
 - Install LGL VM Curator from the LGL Essentials COPR as lgl-vm-curator
 

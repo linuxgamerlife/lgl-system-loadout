@@ -167,7 +167,8 @@ void unresolvedIdentityChecksAvoidTheRootFilesystem()
 {
     SystemInfo system;  // no target user or home: the identity did not resolve.
 
-    for (const char *key : {"content/audacity", "comms/artcraft", "development/opencode"}) {
+    for (const char *key :
+         {"content/audacity", "comms/artcraft", "development/opencode", "development/herdr"}) {
         const auto check = checkFor(key, system);
         // The system-wide checks must survive even without a home.
         g_assert_cmpuint(check.any.size(), >=, 2);

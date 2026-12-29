@@ -55,6 +55,19 @@
   </requires>
 
   <releases>
+    <release version="3.0.3" date="2026-12-29">
+      <description>
+        <p>Update page fix, Tool Kit moved after Essentials, and catalogue updates.</p>
+        <ul>
+          <li>Fix the Update page output so its bordered log card stays visible at the bottom</li>
+          <li>Move LGL Tool Kit after Essentials and add Text Editor, Games Launcher and EAC v2 Checker</li>
+          <li>Replace Pi with Herdr and add Punktfunk to Remote Access</li>
+          <li>LGL's Choice now marks Parsec and Punktfunk instead of Moonlight and Sunshine</li>
+          <li>Remove Brave and Chrome from Browsers, and remove the ArtCraft Content Creation pointers; the ArtCraft Launcher remains under Communication &amp; Productivity</li>
+          <li>LGL CLIamp installs from the LGL Essentials COPR</li>
+        </ul>
+      </description>
+    </release>
     <release version="3.0.2" date="2026-11-29">
       <description>
         <p>Power Profile Manager installs from the LGL Toolkit COPR, and three more LGL apps join the catalogue.</p>

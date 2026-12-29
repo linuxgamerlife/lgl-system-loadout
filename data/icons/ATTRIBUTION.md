@@ -7,9 +7,6 @@
 - The LGL app icons in this directory (`lgl-games-launcher.png`,
   `lgl-text-editor.png`, `lgl-eacv2-checker.png` and the other `lgl-*.png` files)
   are taken from each project's `packaging/icons` artwork and are MIT licensed.
-- `filmcraft.png`, `soundcraft.png` - FilmCraft and SoundCraft app icons,
-  © ArtCraft Team and the respective app contributors. MIT OR Apache-2.0.
-  Copied unmodified from `storytold/craft-launcher` `assets/app-icons/`.
 
 `artcraft.png` is the ArtCraft Launcher mark. It is a trademark of the ArtCraft
 Team and is **not** open source; ArtCraft's brand terms permit it only inside
@@ -36,7 +33,8 @@ to identify that application.
 | `sunshine.png` | Sunshine | Flathub `dev.lizardbyte.app.Sunshine` | GPL-3.0 (LizardByte) |
 | `zed.png` | Zed | zed-industries/zed `crates/zed/resources` | GPL-3.0 / AGPL-3.0 (Zed Industries) |
 | `opencode.png` | opencode | opencode.ai favicon | opencode contributors |
-| `pi.png` | pi | pi.dev favicon | Earendil Inc. |
+| `herdr.png` | Herdr | herdr.dev icon | Apache-2.0 |
+| `punktfunk.png` | Punktfunk | punktfunk.unom.io favicon | Punktfunk trademark |
 | `cachyos.png` | CachyOS | CachyOS GitHub avatar | CachyOS trademark |
 
 ## Additional application icons

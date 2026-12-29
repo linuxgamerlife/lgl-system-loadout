@@ -65,7 +65,7 @@ void putsFlathubBeforeAnyFlatpakInstall()
 {
     SystemInfo system;
     Selection selection;
-    selection.set("browsers/chrome", true);
+    selection.set("browsers/zen", true);
 
     const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
     std::size_t remote = plan.size();
@@ -73,7 +73,7 @@ void putsFlathubBeforeAnyFlatpakInstall()
     for (std::size_t index = 0; index < plan.size(); ++index) {
         if (plan[index].id == "flathub_remote")
             remote = index;
-        if (plan[index].id == "chrome")
+        if (plan[index].id == "zen")
             install = index;
     }
     g_assert_cmpuint(remote, <, install);
@@ -127,7 +127,7 @@ void installsFlatpakOnlyWhenNeeded()
     g_assert_false(needsFlatpak(empty));
 
     Selection flatpak;
-    flatpak.set("browsers/chrome", true);
+    flatpak.set("systools/flatseal", true);
     g_assert_true(needsFlatpak(flatpak));
 
     Selection newer;
@@ -375,18 +375,132 @@ void installsTheAiCodingToolsAsTheUser()
     g_assert_true(installed);
     g_assert_true(linked);
 
-    Selection pi;
-    pi.set("development/pi", true);
-    const auto piPlan = buildPlan(pi, system, "/run/lgl-abc123");
-    bool node = false;
-    bool piInstall = false;
-    for (const auto &step : piPlan) {
-        for (const auto &argument : step.command)
-            node = node || argument == "nodejs22";
-        piInstall = piInstall || step.id == "pi_install";
+    Selection herdr;
+    herdr.set("development/herdr", true);
+    const auto herdrPlan = buildPlan(herdr, system, "/run/lgl-abc123");
+    bool herdrTar = false;
+    bool herdrDownload = false;
+    bool herdrInstall = false;
+    for (const auto &step : herdrPlan) {
+        if (step.id == "herdr_tar") {
+            for (const auto &argument : step.command)
+                herdrTar = herdrTar || argument == "tar";
+        }
+        if (step.id == "herdr_download")
+            herdrDownload =
+                std::any_of(step.command.begin(), step.command.end(), [](const auto &arg) {
+                    return arg == "https://releases.herdr.dev/app/install.sh";
+                });
+        if (step.id == "herdr_install")
+            herdrInstall = step.local && !step.command.empty();
     }
-    g_assert_true(node);
-    g_assert_true(piInstall);
+    g_assert_true(herdrTar);
+    g_assert_true(herdrDownload);
+    g_assert_true(herdrInstall);
+
+    SystemInfo noHome;
+    const auto blockedHerdr = buildPlan(herdr, noHome, "/run/lgl-abc123");
+    bool herdrBlocked = false;
+    for (const auto &step : blockedHerdr)
+        if (step.id == "herdr_cache" && !step.blockReason.empty())
+            herdrBlocked = true;
+    g_assert_true(herdrBlocked);
+}
+
+void toolkitCoprPrecedesEveryToolkitInstall()
+{
+    SystemInfo system;
+    Selection selection;
+    for (const char *key :
+         {"toolkit/lgl_scheduler_manager", "toolkit/lgl_dnf_helper",
+          "toolkit/lgl_emoji_picker", "toolkit/lgl_colour_picker",
+          "toolkit/lgl_papercutter", "toolkit/lgl_keychron_helper",
+          "toolkit/lgl_powerprofile_manager", "toolkit/lgl_games_launcher",
+          "toolkit/lgl_eacv2_checker", "toolkit/lgl_text_editor"})
+        selection.set(key, true);
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+    std::size_t toolkitCopr = plan.size();
+    std::size_t cachyosCopr2 = plan.size();
+    for (std::size_t index = 0; index < plan.size(); ++index) {
+        if (plan[index].id == "toolkit_copr")
+            toolkitCopr = index;
+        if (plan[index].id == "cachyos_copr2")
+            cachyosCopr2 = index;
+    }
+    g_assert_cmpuint(toolkitCopr, <, plan.size());
+    g_assert_cmpuint(cachyosCopr2, <, plan.size());
+
+    for (const char *id :
+         {"toolkit_scx_scheds", "toolkit_scx_tools", "toolkit_scheduler_install",
+          "toolkit_lgl_dnf_helper_install", "toolkit_lgl_emoji_picker_install",
+          "toolkit_lgl_colour_picker_install", "toolkit_lgl_papercutter_install",
+          "toolkit_lgl_keychron_helper_install", "toolkit_lgl_powerprofile_manager_install",
+          "toolkit_lgl_games_launcher_install", "toolkit_lgl_eacv2_checker_install",
+          "toolkit_lgl_text_editor_install"}) {
+        std::size_t install = plan.size();
+        for (std::size_t index = 0; index < plan.size(); ++index)
+            if (plan[index].id == id)
+                install = index;
+        g_assert_cmpuint(install, <, plan.size());
+        g_assert_cmpuint(toolkitCopr, <, install);
+    }
+
+    for (const char *id :
+         {"toolkit_scx_scheds", "toolkit_scx_tools", "toolkit_scheduler_install"}) {
+        std::size_t install = plan.size();
+        for (std::size_t index = 0; index < plan.size(); ++index)
+            if (plan[index].id == id)
+                install = index;
+        g_assert_cmpuint(cachyosCopr2, <, install);
+    }
+}
+
+void cliampUsesTheLglEssentialsCopr()
+{
+    SystemInfo system;
+    Selection selection;
+    selection.set("comms/lgl_cliamp", true);
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+    bool essentials = false;
+    bool oldCopr = false;
+    bool installed = false;
+    for (const auto &step : plan) {
+        for (const auto &argument : step.command) {
+            essentials = essentials || argument == "linuxgamerlife/lgl-essentials";
+            oldCopr = oldCopr || argument == "linuxgamerlife/lgl-cliamp";
+        }
+        if (step.id == "cliamp_install")
+            installed = std::any_of(step.command.begin(), step.command.end(),
+                                    [](const auto &arg) { return arg == "lgl-cliamp"; });
+    }
+    g_assert_true(essentials);
+    g_assert_false(oldCopr);
+    g_assert_true(installed);
+}
+
+void installsPunktfunkFromItsFlatpakRepo()
+{
+    SystemInfo system;
+    Selection selection;
+    selection.set("systools/punktfunk", true);
+    g_assert_true(needsFlatpak(selection));
+
+    const auto plan = buildPlan(selection, system, "/run/lgl-abc123");
+    bool sawFlatpak = false;
+    for (const auto &step : plan) {
+        if (step.id != "flatpak_punktfunk")
+            continue;
+        sawFlatpak = true;
+        g_assert_cmpuint(step.command.size(), ==, 5);
+        g_assert_true(step.command[0] == "/usr/bin/flatpak");
+        g_assert_true(step.command[1] == "install");
+        g_assert_true(step.command[2] == "-y");
+        g_assert_true(step.command[3] == "--system");
+        g_assert_true(step.command[4] == "https://flatpak.unom.io/io.unom.punktfunk.flatpakref");
+    }
+    g_assert_true(sawFlatpak);
 }
 
 void blocksPipxWithoutAResolvedUser()
@@ -600,6 +714,9 @@ int main(int argc, char **argv)
     g_test_add_func("/plan/ghostty", installsGhosttyFromItsCopr);
     g_test_add_func("/plan/vmcurator", installsTheVmCuratorQemuStack);
     g_test_add_func("/plan/ai-tools", installsTheAiCodingToolsAsTheUser);
+    g_test_add_func("/plan/toolkit-order", toolkitCoprPrecedesEveryToolkitInstall);
+    g_test_add_func("/plan/cliamp-copr", cliampUsesTheLglEssentialsCopr);
+    g_test_add_func("/plan/punktfunk", installsPunktfunkFromItsFlatpakRepo);
     g_test_add_func("/plan/pipx-no-user", blocksPipxWithoutAResolvedUser);
     g_test_add_func("/plan/libvirt-no-user", blocksLibvirtGroupWithoutAResolvedUser);
     g_test_add_func("/plan/kvm-no-user", blocksKvmGroupWithoutAResolvedUser);

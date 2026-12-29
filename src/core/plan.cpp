@@ -190,6 +190,10 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         return {flathub("flatpak_sunshine", "Sunshine", "dev.lizardbyte.app.Sunshine")};
     if (key == "systools/parsec")
         return {flathub("flatpak_parsec", "Parsec", "com.parsecgaming.parsec")};
+    if (key == "systools/punktfunk")
+        return {step("flatpak_punktfunk", "Install Punktfunk (Flatpak)",
+                     {"/usr/bin/flatpak", "install", "-y", "--system",
+                      "https://flatpak.unom.io/io.unom.punktfunk.flatpakref"})};
     if (key == "systools/flatseal")
         return {flathub("flatpak_flatseal", "Flatseal", "com.github.tchx84.Flatseal")};
     if (key == "systools/tldr")
@@ -217,76 +221,102 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
     if (key == "python/github_desktop")
         return {flathub("flatpak_github_desktop", "GitHub Desktop", "io.github.shiftey.Desktop")};
 
-    if (key == "development/opencode" || key == "development/pi") {
+    if (key == "development/opencode") {
         const std::string home = homeDir(system);
-        const std::string id = key == "development/opencode" ? "opencode" : "pi";
-        const std::string name = key == "development/opencode" ? "opencode" : "Pi";
 
         Steps steps;
         if (home.empty()) {
-            InstallStep blocked{id + "_cache", "Install " + name, {}};
-            blocked.blockReason = "cannot install " + name +
-                                  ": no user account was resolved for the install location";
+            InstallStep blocked{"opencode_cache", "Install opencode", {}};
+            blocked.blockReason = "cannot install opencode: no user account was resolved for "
+                                  "the install location";
             steps.push_back(std::move(blocked));
             return steps;
         }
 
         const std::string cache = home + "/.cache/lgl-system-loadout";
-        const std::string script =
-            cache + (key == "development/opencode" ? "/opencode-install.sh" : "/pi-install.sh");
-        const std::string url = key == "development/opencode"
-                                    ? "https://opencode.ai/install"
-                                    : "https://pi.dev/install.sh";
+        const std::string script = cache + "/opencode-install.sh";
+        const std::string url = "https://opencode.ai/install";
 
-        if (key == "development/pi") {
-            auto node = dnf("pi_node", "Install Node.js and npm", {"nodejs22", "nodejs22-npm"});
-            node.alreadyInstalledCheck = {"/usr/bin/rpm", "-q", "--quiet", "nodejs22",
-                                          "nodejs22-npm"};
-            steps.push_back(std::move(node));
-        }
-        if (key == "development/opencode") {
-            auto archive = dnf("opencode_tar", "Install tar", {"tar"});
-            archive.alreadyInstalledCheck = {"/usr/bin/rpm", "-q", "--quiet", "tar"};
-            steps.push_back(std::move(archive));
-        }
+        auto archive = dnf("opencode_tar", "Install tar", {"tar"});
+        archive.alreadyInstalledCheck = {"/usr/bin/rpm", "-q", "--quiet", "tar"};
+        steps.push_back(std::move(archive));
 
-        steps.push_back(localStep(id + "_cache", "Create the installer cache directory",
+        steps.push_back(localStep("opencode_cache", "Create the installer cache directory",
                                   {"/usr/bin/mkdir", "-p", cache}, home, system.targetUid));
         auto download = localStep(
-            id + "_download", "Download the " + name + " installer",
+            "opencode_download", "Download the opencode installer",
             {"/usr/bin/curl", "-fsSL", "--proto", "=https", "--retry", "3", "--connect-timeout",
              "30", "--max-time", "300", "-o", script, url},
             home, system.targetUid);
-        download.dependsOn = id + "_cache";
+        download.dependsOn = "opencode_cache";
         steps.push_back(std::move(download));
 
-        auto install = localStep(
-            id + "_install", "Install " + name,
-            {key == "development/opencode" ? "/usr/bin/bash" : "/bin/sh", script}, home,
-            system.targetUid);
-        if (key == "development/opencode")
-            install.command.push_back("--no-modify-path");
-        install.dependsOn = id + "_download";
+        auto install = localStep("opencode_install", "Install opencode",
+                                 {"/usr/bin/bash", script, "--no-modify-path"}, home,
+                                 system.targetUid);
+        install.dependsOn = "opencode_download";
         steps.push_back(std::move(install));
 
-        if (key == "development/opencode") {
-            auto bindir =
-                localStep("opencode_bindir", "Create ~/.local/bin",
-                          {"/usr/bin/mkdir", "-p", home + "/.local/bin"}, home, system.targetUid);
-            bindir.dependsOn = "opencode_install";
-            steps.push_back(std::move(bindir));
+        auto bindir =
+            localStep("opencode_bindir", "Create ~/.local/bin",
+                      {"/usr/bin/mkdir", "-p", home + "/.local/bin"}, home, system.targetUid);
+        bindir.dependsOn = "opencode_install";
+        steps.push_back(std::move(bindir));
 
-            auto link = localStep("opencode_link", "Link opencode into ~/.local/bin",
-                                  {"/usr/bin/ln", "-sfn", home + "/.opencode/bin/opencode",
-                                   home + "/.local/bin/opencode"},
-                                  home, system.targetUid);
-            link.dependsOn = "opencode_bindir";
-            steps.push_back(std::move(link));
+        auto link = localStep("opencode_link", "Link opencode into ~/.local/bin",
+                              {"/usr/bin/ln", "-sfn", home + "/.opencode/bin/opencode",
+                               home + "/.local/bin/opencode"},
+                              home, system.targetUid);
+        link.dependsOn = "opencode_bindir";
+        steps.push_back(std::move(link));
+
+        auto cleanup = localStep("opencode_cleanup", "Remove the opencode installer",
+                                 {"/usr/bin/rm", "-f", script}, home, system.targetUid);
+        cleanup.dependsOn = "opencode_install";
+        cleanup.optional = true;
+        steps.push_back(std::move(cleanup));
+        return steps;
+    }
+
+    if (key == "development/herdr") {
+        const std::string home = homeDir(system);
+
+        Steps steps;
+        if (home.empty()) {
+            InstallStep blocked{"herdr_cache", "Install Herdr", {}};
+            blocked.blockReason = "cannot install Herdr: no user account was resolved for the "
+                                  "install location";
+            steps.push_back(std::move(blocked));
+            return steps;
         }
 
-        auto cleanup = localStep(id + "_cleanup", "Remove the " + name + " installer",
+        const std::string cache = home + "/.cache/lgl-system-loadout";
+        const std::string script = cache + "/herdr-install.sh";
+        const std::string url = "https://releases.herdr.dev/app/install.sh";
+
+        auto archive = dnf("herdr_tar", "Install tar", {"tar"});
+        archive.alreadyInstalledCheck = {"/usr/bin/rpm", "-q", "--quiet", "tar"};
+        steps.push_back(std::move(archive));
+
+        steps.push_back(localStep("herdr_cache", "Create the installer cache directory",
+                                  {"/usr/bin/mkdir", "-p", cache}, home, system.targetUid));
+        auto download = localStep(
+            "herdr_download", "Download the Herdr installer",
+            {"/usr/bin/curl", "-fsSL", "--proto", "=https", "--retry", "3", "--connect-timeout",
+             "30", "--max-time", "300", "-o", script, url},
+            home, system.targetUid);
+        download.dependsOn = "herdr_cache";
+        steps.push_back(std::move(download));
+
+        auto install =
+            localStep("herdr_install", "Install Herdr", {"/bin/sh", script}, home,
+                      system.targetUid);
+        install.dependsOn = "herdr_download";
+        steps.push_back(std::move(install));
+
+        auto cleanup = localStep("herdr_cleanup", "Remove the Herdr installer",
                                  {"/usr/bin/rm", "-f", script}, home, system.targetUid);
-        cleanup.dependsOn = id + "_install";
+        cleanup.dependsOn = "herdr_install";
         cleanup.optional = true;
         steps.push_back(std::move(cleanup));
         return steps;
@@ -416,16 +446,6 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
         return {dnf("firefox", "Install Firefox", {"firefox"})};
     if (key == "browsers/chromium")
         return {dnf("chromium", "Install Chromium", {"chromium"})};
-    if (key == "browsers/chrome")
-        return {flathub("chrome", "Google Chrome", "com.google.Chrome")};
-    if (key == "browsers/brave")
-        return {step("brave_repo_dl", "Download the Brave repository file",
-                     {"/usr/bin/curl", "-fsSL", "-o", repoFile(tmpDir, "brave-browser.repo"),
-                      "https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo"}),
-                step("brave_repo_add", "Add the Brave repository",
-                     {"/usr/bin/dnf", "config-manager", "addrepo", "--from-repofile",
-                      repoFile(tmpDir, "brave-browser.repo")}),
-                dnf("brave", "Install Brave", {"brave-browser"})};
     if (key == "browsers/vivaldi")
         return {step("vivaldi_repo_dl", "Download the Vivaldi repository file",
                      {"/usr/bin/curl", "-fsSL", "-o", repoFile(tmpDir, "vivaldi.repo"),
@@ -470,8 +490,8 @@ Steps catalogSteps(const std::string &key, const SystemInfo &system, const std::
     if (key == "comms/spotify")
         return {flathub("flatpak_spotify", "Spotify", "com.spotify.Client")};
     if (key == "comms/lgl_cliamp")
-        return {step("cliamp_copr", "Enable the LGL CLIamp COPR",
-                     {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-cliamp"}),
+        return {step("cliamp_copr", "Enable the LGL Essentials COPR",
+                     {"/usr/bin/dnf", "copr", "enable", "-y", "linuxgamerlife/lgl-essentials"}),
                 dnf("cliamp_install", "Install lgl-cliamp", {"lgl-cliamp"})};
 
     if (key == "comms/artcraft") {
@@ -554,9 +574,9 @@ bool needsFlatpak(const Selection &selection)
 {
     for (const char *key :
          {"gaming/heroic", "gaming/protonup", "gaming/protonplus", "systools/flatseal",
-          "systools/moonlight", "systools/sunshine", "systools/parsec", "comms/discord",
-          "comms/telegram",
-          "browsers/librewolf", "browsers/chrome", "browsers/waterfox", "browsers/zen",
+          "systools/moonlight", "systools/sunshine", "systools/parsec", "systools/punktfunk",
+          "comms/discord", "comms/telegram",
+          "browsers/librewolf", "browsers/waterfox", "browsers/zen",
           "browsers/floorp", "python/zed", "python/github_desktop"})
         if (selection.get(key))
             return true;
@@ -605,7 +625,7 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
     for (const char *key :
          {"systools/fastfetch", "systools/btop", "systools/cmatrix", "systools/distrobox",
           "systools/timeshift", "systools/cbonsai", "systools/podman", "systools/moonlight",
-          "systools/sunshine", "systools/tailscale", "systools/parsec"})
+          "systools/sunshine", "systools/tailscale", "systools/parsec", "systools/punktfunk"})
         if (selected(key))
             add(key);
     if (selected("systools/flatseal"))
@@ -623,7 +643,7 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
         add("python/zed");
     if (selected("python/github_desktop"))
         add("python/github_desktop");
-    for (const char *key : {"development/opencode", "development/pi"})
+    for (const char *key : {"development/opencode", "development/herdr"})
         if (selected(key))
             add(key);
 
@@ -683,9 +703,9 @@ std::vector<InstallStep> buildPlan(const Selection &selection, const SystemInfo 
     }
 
     for (const char *key :
-         {"browsers/firefox", "browsers/chromium", "browsers/chrome", "browsers/brave",
-          "browsers/vivaldi", "browsers/librewolf", "browsers/edge", "browsers/helium",
-          "browsers/waterfox", "browsers/zen", "browsers/floorp"})
+         {"browsers/firefox", "browsers/chromium", "browsers/vivaldi", "browsers/librewolf",
+          "browsers/edge", "browsers/helium", "browsers/waterfox", "browsers/zen",
+          "browsers/floorp"})
         if (selected(key))
             add(key);
 
@@ -797,7 +817,6 @@ Check checkFor(const std::string &key, const SystemInfo &system)
         {"virt/vmcurator", "lgl-vm-curator"},
         {"browsers/firefox", "firefox"},
         {"browsers/chromium", "chromium"},
-        {"browsers/brave", "brave-browser"},
         {"browsers/vivaldi", "vivaldi-stable"},
         {"browsers/edge", "microsoft-edge-stable"},
         {"browsers/helium", "helium-bin"},
@@ -823,7 +842,7 @@ Check checkFor(const std::string &key, const SystemInfo &system)
         {"python/github_desktop", "io.github.shiftey.Desktop"},
         {"gaming/protonplus", "com.vysp3r.ProtonPlus"},
         {"gaming/protonup", "net.davidotek.pupgui2"},
-        {"browsers/chrome", "com.google.Chrome"},
+        {"systools/punktfunk", "io.unom.punktfunk"},
         {"browsers/librewolf", "io.gitlab.librewolf-community"},
         {"browsers/waterfox", "net.waterfox.waterfox"},
         {"browsers/zen", "app.zen_browser.zen"},
@@ -873,19 +892,29 @@ Check checkFor(const std::string &key, const SystemInfo &system)
             check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/cbonsai"});
         return check;
     }
-    if (key == "development/opencode" || key == "development/pi") {
+    if (key == "development/opencode") {
         const std::string home = homeDir(system);
-        const std::string binary = key == "development/opencode" ? "opencode" : "pi";
+        const std::string binary = "opencode";
         Check check;
         // Home-relative checks are skipped when the account was not resolved,
         // otherwise they would test "/.local/bin/...".
         if (!home.empty()) {
             check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/" + binary});
-            if (key == "development/opencode")
-                check.any.push_back({"/usr/bin/test", "-x", home + "/.opencode/bin/opencode"});
+            check.any.push_back({"/usr/bin/test", "-x", home + "/.opencode/bin/opencode"});
         }
         check.any.push_back({"/usr/bin/test", "-x", "/usr/local/bin/" + binary});
         check.any.push_back({"/usr/bin/test", "-x", "/usr/bin/" + binary});
+        return check;
+    }
+    if (key == "development/herdr") {
+        const std::string home = homeDir(system);
+        Check check;
+        // Home-relative checks are skipped when the account was not resolved,
+        // otherwise they would test "/.local/bin/...".
+        if (!home.empty())
+            check.any.push_back({"/usr/bin/test", "-x", home + "/.local/bin/herdr-app"});
+        check.any.push_back({"/usr/bin/test", "-x", "/usr/local/bin/herdr-app"});
+        check.any.push_back({"/usr/bin/test", "-x", "/usr/bin/herdr-app"});
         return check;
     }
     if (key == "virt/vmcurator") {

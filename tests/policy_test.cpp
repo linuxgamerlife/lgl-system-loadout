@@ -25,9 +25,12 @@ void allowsTheInstallPlan()
                                            "--allowerasing"}));
     g_assert_true(allowed("/usr/bin/dnf", {"copr", "enable", "-y", "imput/helium"}));
     g_assert_true(allowed("/usr/bin/dnf", {"config-manager", "addrepo", "--from-repofile",
-                                           "/run/lgl-a1B2c3/brave-browser.repo"}));
+                                           "/run/lgl-a1B2c3/vivaldi.repo"}));
     g_assert_true(allowed("/usr/bin/flatpak",
                           {"install", "-y", "--system", "flathub", "com.vysp3r.ProtonPlus"}));
+    g_assert_true(allowed("/usr/bin/flatpak",
+                          {"install", "-y", "--system",
+                           "https://flatpak.unom.io/io.unom.punktfunk.flatpakref"}));
     g_assert_true(allowed("/usr/bin/systemctl", {"reboot"}));
     g_assert_true(allowed("/usr/sbin/usermod", {"-aG", "libvirt", "tester"}));
     g_assert_true(allowed("/usr/bin/sudo", {"-u", "tester", "/usr/bin/pipx", "install",
@@ -46,7 +49,13 @@ void rejectsUnknownProgramsAndFlags()
     g_assert_false(allowed("/usr/bin/dnf", {"-y", "install", "steam", "--enablerepo=evil"}));
     g_assert_false(allowed("/usr/bin/dnf", {"remove", "steam"}));
     g_assert_false(allowed("/usr/bin/flatpak",
-                           {"install", "-y", "--user", "flathub", "com.google.Chrome"}));
+                           {"install", "-y", "--user", "flathub", "com.spotify.Client"}));
+    g_assert_false(allowed("/usr/bin/flatpak",
+                           {"install", "-y", "--system",
+                            "https://flatpak.unom.io/evil.flatpakref"}));
+    g_assert_false(allowed("/usr/bin/flatpak",
+                           {"install", "-y", "--system",
+                            "https://example.com/io.unom.punktfunk.flatpakref"}));
 }
 
 void rejectsInjectedArguments()
@@ -76,6 +85,12 @@ void rejectsUnlistedSources()
     g_assert_false(allowed("/usr/bin/dnf", {"copr", "enable", "-y", "evil/repo"}));
     g_assert_false(allowed("/usr/bin/dnf", {"copr", "enable", "-y",
                                             "linuxgamerlife/unknown"}));
+    g_assert_false(allowed("/usr/bin/dnf", {"copr", "enable", "-y",
+                                            "linuxgamerlife/lgl-cliamp"}));
+    g_assert_false(allowed("/usr/bin/curl",
+                           {"-fsSL", "-o", "/run/lgl-abc/repo",
+                            "https://brave-browser-rpm-release.s3.brave.com/"
+                            "brave-browser.repo"}));
     g_assert_false(allowed("/usr/bin/curl",
                            {"-fsSL", "-o", "/run/lgl-abc/repo",
                             "https://evil.example/repo"}));
@@ -130,6 +145,8 @@ void acceptsEveryCoprRepoUsedByThePlan()
                                            "atim/heroic-games-launcher"}));
     g_assert_true(allowed("/usr/bin/dnf", {"copr", "enable", "-y",
                                            "linuxgamerlife/lgl-toolkit"}));
+    g_assert_true(allowed("/usr/bin/dnf", {"copr", "enable", "-y",
+                                           "linuxgamerlife/lgl-essentials"}));
     g_assert_true(allowed("/usr/bin/dnf", {"copr", "enable", "-y",
                                            "bieszczaders/kernel-cachyos-addons"}));
 }
